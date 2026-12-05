@@ -77,7 +77,7 @@ drag 95 > fall 80 > recover 75 > happy 40 > wave/dance 30 > stretch 25 > yawn 24
 | 桌面感知 | 全螢幕／鎖定／睡眠狀態、自動隱藏開關、閒置偵測、指定程式排除清單、多螢幕清單、模擬測試 |
 | 外觀 | 角色預覽、大小、透明度、角色切換、Skin 匯入、重新掃描素材、開啟素材資料夾 |
 | 音效 | 音效開關、主音量、五種合成音效試聽 |
-| Discord | Rich Presence 開關、Application ID、連線狀態、活動文字、圖片 Asset Key、自動重連、測試／重連／清除 |
+| Discord | Rich Presence 開關、連線狀態、活動文字、圖片 Asset Key、自動重連、測試／重連／清除（Application ID 已內建，不再需要設定） |
 | 進階設定 | 低效能模式、FPS 上限、開機啟動、設定檔位置、匯出／匯入／重設、執行環境版本 |
 | 關於 | 版本、Amon Studio、更新資訊、實際使用的開源授權 |
 
@@ -108,7 +108,9 @@ Skin 匯入由內建的 JavaScript 建置器（`src/character-builder/`）在 Wo
 1. 應用程式名稱設為 **Amon Desktop Pet**（活動第一行顯示這個名字）。
 2. Rich Presence → Art Assets 上傳兩張 1024×1024 圖片，key 為 `amon_pet`（大圖）與 `amon_icon`（小圖）。
 
-預設 Application ID 為 `1578623709843824772`，可在設定中心改成自己的。隱私：只傳送應用程式 ID、固定文字、圖片 key 與行程 ID，不讀取好友或訊息。
+Application ID 固定為 `1578623709843824772`（內建在 `src/settings.js`，設定中心不再提供輸入欄位；舊設定檔裡的自訂值會被忽略並覆寫），
+這樣就不會因為填錯 ID 導致 Discord 連不上或顯示錯誤的應用程式名稱。
+隱私：只傳送應用程式 ID、固定文字、圖片 key 與行程 ID，不讀取好友或訊息。
 
 ---
 
@@ -116,7 +118,7 @@ Skin 匯入由內建的 JavaScript 建置器（`src/character-builder/`）在 Wo
 
 ### 方式 A：免安裝版（Windows）
 
-雙擊 **Amon-DesktopPet-1.3.2.exe**（單一檔案，不需安裝；放在 `dist/`）。
+雙擊 **Amon-DesktopPet-1.3.3.exe**（單一檔案，不需安裝；放在 `dist/`）。
 
 - 第一次執行 Windows SmartScreen 可能提示「Windows 已保護您的電腦」→ 點「更多資訊」→「仍要執行」。
 - 圖示會在系統匣（右下角），右鍵可切換角色、大小、動作、設定中心或離開。

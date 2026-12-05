@@ -17,6 +17,7 @@ const { Worker } = require('worker_threads');
 
 const settingsStore = require('./settings');
 const { Awareness } = require('./awareness');
+const winapi = require('./winapi');
 const { DiscordRPC, moodFor, buildActivity } = require('./discord');
 
 // Software rendering fallback (headless CI, VMs without a usable GPU).
@@ -221,7 +222,10 @@ function createWindow() {
     if (!S.quitting) { e.preventDefault(); hideByUser(); }
   });
 
-  S.win.on('closed', () => { S.win = null; });
+  S.win.on('closed', () => { stopCursorWatch(); S.win = null; });
+
+  // keep the click-through state in sync even without mouse-move events
+  startCursorWatch();
 
   S.win.webContents.on('console-message', (e, level, message, line, source) => {
     console.log(`[renderer] ${message} (${source}:${line})`);
@@ -699,6 +703,48 @@ function openSettingsWindow() {
 // ---------------------------------------------------------------------------
 // dragging
 // ---------------------------------------------------------------------------
+// How often the cursor position is pushed to the renderer.  A plain
+// `mousemove` listener is not enough: Windows does not generate mouse moves
+// when the pet walks under a still cursor (or when the window itself moved),
+// so the click-through state could stay "ignore" and clicks fell through.
+const CURSOR_PUSH_MS = 50;
+
+function pushCursor() {
+  if (!S.win || S.win.isDestroyed() || S.paused || !S.win.isVisible()) {
+    S.lastCursorPush = '';
+    return;
+  }
+  const p = screen.getCursorScreenPoint();
+  const b = S.win.getBounds();
+  const x = p.x - b.x;
+  const y = p.y - b.y;
+  const inside = x >= 0 && y >= 0 && x < b.width && y < b.height;
+  const key = `${x},${y},${b.width}x${b.height},${S.dragging ? 1 : 0}`;
+  if (key === S.lastCursorPush) return;
+  S.lastCursorPush = key;
+  send('pet:cursor', {
+    x, y,
+    screenX: p.x,
+    screenY: p.y,
+    inside,
+    width: b.width,
+    height: b.height,
+    dragging: S.dragging
+  });
+}
+
+function startCursorWatch() {
+  if (S.cursorTimer) return;
+  S.lastCursorPush = '';
+  S.cursorTimer = setInterval(pushCursor, CURSOR_PUSH_MS);
+}
+
+function stopCursorWatch() {
+  clearInterval(S.cursorTimer);
+  S.cursorTimer = null;
+  S.lastCursorPush = '';
+}
+
 function beginDrag() {
   if (!S.win) return;
   const cursor = screen.getCursorScreenPoint();
@@ -708,8 +754,13 @@ function beginDrag() {
   S.dragging = true;
   setIgnoreMouse(false);
   clearInterval(S.dragTimer);
+  let ticks = 0;
   S.dragTimer = setInterval(() => {
     if (!S.win) return;
+    // Safety net: the renderer can miss `mouseup` when the cursor leaves the
+    // window for a moment (fast release).  Poll the real button state so a
+    // drag can never get stuck.
+    if (++ticks > 6 && winapi.leftButtonDown() === false) { endDrag(); return; }
     const p = screen.getCursorScreenPoint();
     S.win.setPosition(p.x - S.dragOffset.x, p.y - S.dragOffset.y, false);
   }, 16);
@@ -1082,7 +1133,7 @@ ipcMain.handle('settings:discord', async (evt, action) => {
     }
   } else if (action === 'test') {
     if (!S.settings.discordEnabled || !S.settings.discordAppId) {
-      return { ...discordStatus(), ok: false, message: 'Rich Presence 已停用或未填 Application ID' };
+      return { ...discordStatus(), ok: false, message: 'Rich Presence 已停用，請先開啟開關' };
     }
     applyDiscord();
     if (!S.discord.connected) {
@@ -1136,7 +1187,7 @@ if (!app.requestSingleInstanceLock()) {
     if (process.env.PET_TEST || process.argv.includes('--test')) {
       require('./testkit').run({
         app, S, send, syncVisibility, updateSettings, peek, nextDisplay, moveToDisplay, onDisplaysChanged,
-        importSkinFile, userCharDir, scanCharacters
+        importSkinFile, userCharDir, scanCharacters, stopCursorWatch, startCursorWatch
       });
     }
 

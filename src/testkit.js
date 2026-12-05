@@ -20,7 +20,8 @@ const { screen } = require('electron');
 const OUT_DIR = process.env.PET_TEST_DIR || path.join(__dirname, '..', 'test-shots');
 
 function run(ctx) {
-  const { app, S, send, syncVisibility, updateSettings, peek, onDisplaysChanged, scanCharacters } = ctx;
+  const { app, S, send, syncVisibility, updateSettings, peek, onDisplaysChanged, scanCharacters,
+    stopCursorWatch, startCursorWatch } = ctx;
   // 固定模擬閒置時間，避免使用者離開電腦時真實閒置時間讓角色先睡著，
   // 導致「動畫播完回到待機」等測項失敗（測項本身會再自行模擬閒置）。
   S.awareness.simulate({ idleSeconds: 0 });
@@ -304,11 +305,12 @@ function run(ctx) {
     });
 
     await step('Discord 設定儲存與重新載入', async () => {
-      updateSettings({ discordEnabled: true, discordAppId: '1578623709843824772', discordAutoConnect: true });
+      updateSettings({ discordEnabled: true, discordAppId: '1234567890', discordAutoConnect: true });
       await wait(700);
       const reloaded = require('./settings').load();
-      const ok = reloaded.discordEnabled && reloaded.discordAppId === '1578623709843824772' && reloaded.discordAutoConnect;
-      record('Discord 設定儲存與重新載入', ok, `id=${reloaded.discordAppId} enabled=${reloaded.discordEnabled}`);
+      const fixed = require('./settings').DISCORD_APP_ID;
+      const ok = reloaded.discordEnabled && reloaded.discordAppId === fixed && reloaded.discordAutoConnect;
+      record('Discord 設定儲存與重新載入', ok, `id=${reloaded.discordAppId}（自訂值已忽略） enabled=${reloaded.discordEnabled}`);
     });
 
     await step('Discord 連線與活動同步', async () => {
@@ -440,6 +442,60 @@ function run(ctx) {
       const act = await petState('window.__pet.S.settings.clickAction');
       updateSettings({ clickAction: 'happy', masterVolume: 60 });
       record('音效與點擊反應設定', vol === 40 && act === 'wave', `volume=${vol} click=${act}`);
+    });
+
+    await step('游標推送切換滑鼠穿透（不需滑鼠移動）', async () => {
+      const { decodePng } = require('./character-builder/png');
+      updateSettings({ clickThrough: true });
+      send('pet:action', 'idle');
+      await wait(300);
+      stopCursorWatch();
+      await wait(80);
+      const man = S.current;
+      const clip = man.clips['idle/front'];
+      const img = decodePng(fs.readFileSync(path.join(man.dir, clip.sheet)));
+      const rect = JSON.parse(await petState(
+        'JSON.stringify(document.getElementById("pet").getBoundingClientRect())'));
+      // 找一個真正不透明的像素（正面第一幀），確保測的是「按得到」
+      let px = Math.round(man.cell.w / 2);
+      let py = Math.round(man.cell.h / 2);
+      outer:
+      for (let y = 0; y < man.cell.h; y++) {
+        for (let x = 0; x < man.cell.w; x++) {
+          if (img.data[(y * img.width + x) * 4 + 3] > 200) { px = x; py = y; break outer; }
+        }
+      }
+      const onX = rect.left + (px + 0.5) * (rect.width / man.cell.w);
+      const onY = rect.top + (py + 0.5) * (rect.height / man.cell.h);
+      const push = (x, y, inside) => send('pet:cursor', {
+        x, y, screenX: 0, screenY: 0, inside, width: rect.width, height: rect.height, dragging: false
+      });
+      push(1, 1, true);                       // 透明角落 → 先確認初始為穿透
+      await until(() => S.ignoringMouse === true, 1500, 50);
+      push(onX, onY, true);                   // 角色身上 → 可互動
+      const interactive = await until(() => S.ignoringMouse === false, 1500, 50);
+      push(1, 1, true);                       // 回到透明處 → 穿透
+      const corner = await until(() => S.ignoringMouse === true, 1500, 50);
+      push(-40, -40, false);                  // 視窗外
+      const outside = await until(() => S.ignoringMouse === true, 1500, 50);
+      startCursorWatch();
+      record('游標推送切換滑鼠穿透（不需滑鼠移動）', interactive && corner && outside,
+        `over=${interactive} corner=${corner} outside=${outside} px=${px},${py}`);
+    });
+
+    await step('拖曳結束事件會解除拖曳鎖定', async () => {
+      await js('window.__pet.S.dragging = true');
+      const [x, y] = S.win.getPosition();
+      const [w, h] = S.win.getSize();
+      send('pet:dragEnd', {
+        x, y, w, h, moved: 40,
+        area: screen.getDisplayNearestPoint({ x, y }).workArea,
+        display: 0
+      });
+      await wait(200);
+      const dragging = await petState('window.__pet.S.dragging');
+      send('pet:action', 'idle');
+      record('拖曳結束事件會解除拖曳鎖定', dragging === false, `dragging=${dragging}`);
     });
 
     await step('角色切換即時套用', async () => {

@@ -58,6 +58,7 @@ function load() {
       GetWindowThreadProcessId: user32.func('uint32 __stdcall GetWindowThreadProcessId(void *hWnd, _Out_ uint32 *pid)'),
       MonitorFromWindow: user32.func('void * __stdcall MonitorFromWindow(void *hWnd, uint32 flags)'),
       GetMonitorInfoW: user32.func('int __stdcall GetMonitorInfoW(void *hMonitor, _Inout_ AMON_MONITORINFO *info)'),
+      GetAsyncKeyState: user32.func('short __stdcall GetAsyncKeyState(int vKey)'),
       DwmGetWindowAttribute: dwmapi.func('long __stdcall DwmGetWindowAttribute(void *hWnd, uint32 attr, _Out_ AMON_RECT *rect, uint32 size)'),
       OpenProcess: kernel32.func('void * __stdcall OpenProcess(uint32 access, int inherit, uint32 pid)'),
       QueryFullProcessImageNameW: kernel32.func('int __stdcall QueryFullProcessImageNameW(void *proc, uint32 flags, _Out_ uint8 *buf, _Inout_ uint32 *size)'),
@@ -117,6 +118,24 @@ function monitorOf(hwnd) {
   return info;
 }
 
+const VK_LBUTTON = 0x01;
+
+/**
+ * Is the left mouse button currently held down?
+ * Used as a safety net while dragging: if the window misses the `mouseup`
+ * (cursor momentarily outside the window, fast release), the drag still ends.
+ * @returns {boolean|null} null when the native probe is unavailable.
+ */
+function leftButtonDown() {
+  load();
+  if (!available) return null;
+  try {
+    return (api.GetAsyncKeyState(VK_LBUTTON) & 0x8000) !== 0;
+  } catch (err) {
+    return null;
+  }
+}
+
 /**
  * Snapshot of the foreground window.
  * @returns {null | {exe: string|null, cls: string, rect: object, monitor: object|null, fullscreen: boolean}}
@@ -167,5 +186,6 @@ module.exports = {
   get failure() {
     return failure;
   },
-  foreground
+  foreground,
+  leftButtonDown
 };

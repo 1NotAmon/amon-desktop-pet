@@ -1,4 +1,4 @@
-# 05 · 測試報告（v1.1 – v1.3.2）
+# 05 · 測試報告（v1.1 – v1.3.3）
 
 測試環境：Windows 11（10.0.26300），單螢幕 1920×1080（工作區 1920×1032，縮放 100%），
 Electron 33.4.11，Node 18+，`koffi` 原生探針可用。
@@ -7,7 +7,7 @@ Electron 33.4.11，Node 18+，`koffi` 原生探針可用。
 
 執行方式：`electron . --test --software`，由 `src/testkit.js` 驅動，結果寫入 `test-shots/test-report.json`。
 
-**結果：47 passed, 0 failed**（v1.1 的 32 項 + v1.2 的 4 項 Discord + v1.3 的 8 項設定與角色測項 + v1.3.2 的 3 項 Skin 建置器測項；另以 `PET_UI_TEST` 驗證 11 頁 UI 互動）。
+**結果：49 passed, 0 failed**（v1.1 的 32 項 + v1.2 的 4 項 Discord + v1.3 的 8 項設定與角色測項 + v1.3.2 的 3 項 Skin 建置器測項 + v1.3.3 的 2 項滑鼠測項；另以 `PET_UI_TEST` 驗證 11 頁 UI 互動）。
 
 | # | 測項 | 驗證內容 | 結果 |
 |---|---|---|---|
@@ -31,7 +31,7 @@ Electron 33.4.11，Node 18+，`koffi` 原生探針可用。
 | 31 | 自主行為可被使用者中斷 | 使用者點擊後立即切換為跳躍 | PASS |
 | 32 | 隱藏時停止渲染 | `requestAnimationFrame` 已取消 | PASS |
 | 33 | Discord 狀態映射 | idle / walk / sleep / happy / dance / interaction 對應正確 | PASS |
-| 34 | Discord 設定儲存與重新載入 | Application ID 與開關寫入並讀回 | PASS |
+| 34 | Discord 設定儲存與重新載入 | 開關與自動連線寫入並讀回；自訂 Application ID 會被內建值覆寫 | PASS |
 | 35 | Discord 連線與活動同步 | 真實 Discord READY，跳舞時活動為「正在跳舞」 | PASS |
 | 36 | Discord 停用時清除活動與斷線 | 停用後斷線且無活動，重新啟用後自動重連 | PASS |
 
@@ -50,6 +50,14 @@ Electron 33.4.11，Node 18+，`koffi` 原生探針可用。
 | 45 | Skin 匯入（內建 JS 建置器） | 64×64 Skin → cell 128×160、57 張圖集，約 1.5 秒 | PASS |
 | 46 | 不支援的 Skin 尺寸會被拒絕 | 32×32 拋出「不支援的 Skin 尺寸」，不留檔案 | PASS |
 | 47 | Skin 匯入端到端 | 走正式 `importSkinFile()`：建置到使用者目錄、切換角色、寫入設定、57 組動作 | PASS |
+
+### v1.3.3 新增測項
+
+| # | 測項 | 驗證內容 | 結果 |
+|---|---|---|---|
+| 48 | 游標推送切換滑鼠穿透（不需滑鼠移動） | 主程序推送游標位置後，透明處與視窗外為穿透、角色不透明像素為可點擊 | PASS |
+| 49 | 拖曳結束事件會解除拖曳鎖定 | 收到 `pet:dragEnd` 後 `dragging` 回到 `false`，之後仍可正常點擊 | PASS |
+
 | UI | 設定中心互動（`PET_UI_TEST`） | 11 頁切換、開關、滑桿、下拉、文字、音效試聽、動畫預覽全部寫入真實設定 | PASS |
 
 > 測項 1 的日誌中可能出現 `fullscreen=true app=petitplanet.exe`：那是執行測試時使用者桌面上真實的全螢幕程式，桌寵正確地保持隱藏，測試比對的是「感知狀態與可見性一致」，因此仍為 PASS。
@@ -74,8 +82,19 @@ Electron 33.4.11，Node 18+，`koffi` 原生探針可用。
 
 | 產物 | 結果 |
 |---|---|
-| `dist/win-unpacked/Amon Desktop Pet.exe` | 啟動正常，自我測試 47/47 |
-| `dist/Amon-DesktopPet-1.3.2.exe`（portable） | 解壓啟動正常，自我測試 47/47 |
+| `dist/win-unpacked/Amon Desktop Pet.exe` | 啟動正常，自我測試 49/49 |
+| `dist/Amon-DesktopPet-1.3.3.exe`（portable） | 解壓啟動正常，自我測試 49/49 |
+
+### 3-3. 真實滑鼠點擊驗證（v1.3.3）
+
+用 `SetCursorPos` 直接移動實體游標（**不產生任何滑鼠移動事件**，模擬「滑鼠靜止、角色走過來」的情境），
+再以 `GetWindowLongPtr(GWL_EXSTYLE)` 檢查 `WS_EX_TRANSPARENT` 位元：
+
+| 游標位置 | 預期 | 結果 |
+|---|---|---|
+| 角色身上（不透明像素） | 可點擊（`WS_EX_TRANSPARENT` 關閉） | PASS |
+| 角色周圍透明處 | 穿透 | PASS |
+| 視窗外（螢幕角落） | 穿透 | PASS |
 
 ### 3-2. 設定中心驗證（v1.3）
 

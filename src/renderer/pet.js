@@ -650,16 +650,43 @@
   // -------------------------------------------------------------------------
   // hit testing / mouse
   // -------------------------------------------------------------------------
-  function isOnPet(clientX, clientY) {
-    const r = canvas.getBoundingClientRect();
-    if (clientX < r.left || clientX >= r.right || clientY < r.top || clientY >= r.bottom) return false;
-    const x = Math.floor(((clientX - r.left) / r.width) * hitCanvas.width);
-    const y = Math.floor(((clientY - r.top) / r.height) * hitCanvas.height);
+  const HIT_RADIUS = 2;   // sprite pixels: clicks on the outline / thin limbs still count
+  const HIT_ALPHA = 8;
+
+  // Highest alpha inside a small square around (x, y) in sprite space.
+  function alphaNear(x, y) {
+    const w = hitCanvas.width;
+    const h = hitCanvas.height;
+    const x0 = Math.max(0, Math.min(w - 1, x - HIT_RADIUS));
+    const y0 = Math.max(0, Math.min(h - 1, y - HIT_RADIUS));
+    const x1 = Math.max(0, Math.min(w, x + HIT_RADIUS + 1));
+    const y1 = Math.max(0, Math.min(h, y + HIT_RADIUS + 1));
+    if (x1 <= x0 || y1 <= y0) return 0;
     try {
-      return hitCtx.getImageData(x, y, 1, 1).data[3] > 24;
+      const data = hitCtx.getImageData(x0, y0, x1 - x0, y1 - y0).data;
+      let max = 0;
+      for (let i = 3; i < data.length; i += 4) if (data[i] > max) max = data[i];
+      return max;
     } catch (e) {
-      return true;
+      return 255;
     }
+  }
+
+  // (x, y) are viewport coordinates: client coordinates for mouse events and
+  // "cursor screen position - window position" for the pushed cursor.
+  function hitAtLocal(x, y) {
+    const r = canvas.getBoundingClientRect();
+    if (!r.width || !r.height) return false;
+    const lx = x - r.left;
+    const ly = y - r.top;
+    if (lx < 0 || ly < 0 || lx >= r.width || ly >= r.height) return false;
+    const px = Math.floor((lx / r.width) * hitCanvas.width);
+    const py = Math.floor((ly / r.height) * hitCanvas.height);
+    return alphaNear(px, py) > HIT_ALPHA;
+  }
+
+  function isOnPet(clientX, clientY) {
+    return hitAtLocal(clientX, clientY);
   }
 
   function isOverBubble(clientX, clientY) {
@@ -668,9 +695,7 @@
     return clientX >= r.left && clientX <= r.right && clientY >= r.top && clientY <= r.bottom;
   }
 
-  function updateIgnore(e) {
-    if (!S.settings.clickThrough || S.dragging) return;
-    const over = isOnPet(e.clientX, e.clientY) || isOverBubble(e.clientX, e.clientY);
+  function setHover(over) {
     S.hovering = over;
     const ignore = !over;
     if (ignore !== lastIgnore) {
@@ -679,11 +704,30 @@
     }
   }
 
+  function updateIgnore(e) {
+    if (!S.settings.clickThrough || S.dragging) return;
+    setHover(isOnPet(e.clientX, e.clientY) || isOverBubble(e.clientX, e.clientY));
+  }
+
+  // Main process pushes the cursor position ~20x/s.  This keeps the
+  // click-through state correct even when no mousemove is generated (pet walks
+  // under a still cursor, window moved, click-through just toggled).
+  function updateIgnoreFromCursor(p) {
+    if (!p) return;
+    if (S.settings.mouseLook || S.settings.followMouse) S.cursor = { x: p.screenX, y: p.screenY };
+    if (!S.settings.clickThrough) return;
+    if (S.dragging || p.dragging) { setHover(true); return; }
+    if (!p.inside) { setHover(false); return; }
+    setHover(hitAtLocal(p.x, p.y) || isOverBubble(p.x, p.y));
+  }
+
   function setupInput() {
     window.addEventListener('mousemove', updateIgnore);
+    API.on('pet:cursor', updateIgnoreFromCursor);
 
     window.addEventListener('mousedown', (e) => {
       if (e.button !== 0) return;
+      if (S.dragging) return;
       if (!isOnPet(e.clientX, e.clientY)) return;
       e.preventDefault();
       S.dragging = true;
@@ -784,6 +828,9 @@
   // main-process events
   // -------------------------------------------------------------------------
   API.on('pet:dragEnd', (info) => {
+    // Main process may end the drag itself (button released while the cursor
+    // was outside the window); make sure the renderer never stays "dragging".
+    S.dragging = false;
     S.pos = { x: info.x, y: info.y };
     S.sent = { x: info.x, y: info.y };
     syncArea(info.area);

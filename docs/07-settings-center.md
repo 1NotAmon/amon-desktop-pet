@@ -46,7 +46,7 @@ v1.3 把原本五個分類的淺色設定頁重做成 **Premium Dark** 桌面軟
 | 桌面感知 | 即時狀態、全螢幕／鎖定／睡眠隱藏、閒置偵測與時間、排除清單、多螢幕、模擬測試 | `hideOnFullscreen`、`hideOnLock`、`pauseOnSleep`、`idleDetect`、`idleSeconds`、`idleAction`、`hideApps` |
 | 外觀 | 角色預覽、大小、透明度、角色清單、Skin 匯入、重新掃描、開啟資料夾 | `characterId`、`scale`、`opacity` |
 | 音效 | 音效開關、主音量、五種音效試聽 | `soundEnabled`、`masterVolume` |
-| Discord | Rich Presence、Application ID、自動連線、持續時間、連線狀態、測試／重連／清除、活動文字、圖片 Key | `discordEnabled`、`discordAppId`、`discordAutoConnect`、`discordShowElapsed`、`discordDetails`、`discordState`、`discordLargeImage`、`discordSmallImage` |
+| Discord | Rich Presence、連線狀態、測試／重連／清除、自動連線、持續時間、活動文字、圖片 Key（Application ID 為內建固定值，v1.3.3 起不提供輸入） | `discordEnabled`、`discordAutoConnect`、`discordShowElapsed`、`discordDetails`、`discordState`、`discordLargeImage`、`discordSmallImage`；`discordAppId` 恆為 `DISCORD_APP_ID` |
 | 進階設定 | 低效能模式、FPS 上限、開機啟動、設定檔位置、匯出／匯入／重設、執行環境 | `lowPowerMode`、`animFps`、`launchAtLogin` |
 | 關於 | 版本、品牌、更新資訊、實際使用授權（Electron / koffi / Pillow） | 唯讀 |
 
@@ -69,6 +69,7 @@ v1.3 把原本五個分類的淺色設定頁重做成 **Premium Dark** 桌面軟
 | `lowPowerMode` | bool | `false` |
 | `launchAtLogin` | bool | `false` |
 | `discordDetails` | 字串 ≤ 128 | `陪伴你的桌面小夥伴` |
+| `discordAppId` | 唯讀，恆為 `1578623709843824772` | `1578623709843824772` |
 | `discordState` | 字串 ≤ 128（空＝自動） | `''` |
 | `discordLargeImage` | 英數底線 ≤ 64 | `amon_pet` |
 | `discordSmallImage` | 英數底線 ≤ 64（空＝不顯示） | `amon_icon` |

@@ -12,6 +12,9 @@ const fs = require('fs');
 const path = require('path');
 const { app } = require('electron');
 
+/** Fixed Discord application (Rich Presence). Not user-configurable any more. */
+const DISCORD_APP_ID = '1578623709843824772';
+
 const DEFAULTS = {
   version: 3,
 
@@ -60,7 +63,7 @@ const DEFAULTS = {
 
   // --- Discord Rich Presence ----------------------------------------------
   discordEnabled: true,       // show "Playing Amon Desktop Pet" on Discord
-  discordAppId: '1578623709843824772',
+  discordAppId: DISCORD_APP_ID,
   discordAutoConnect: true,   // connect at launch / reconnect automatically
   discordShowElapsed: true,   // elapsed-time counter in the activity
   discordDetails: '陪伴你的桌面小夥伴',
@@ -96,8 +99,8 @@ function sanitize(raw) {
   s.hideApps = Array.isArray(s.hideApps)
     ? s.hideApps.map((a) => String(a).trim().toLowerCase()).filter(Boolean).slice(0, 50)
     : [];
-  // Discord application ids are snowflakes: digits only, 17-20 chars.
-  s.discordAppId = String(s.discordAppId || '').trim().replace(/[^0-9]/g, '').slice(0, 32);
+  // The Discord application is fixed: the settings centre no longer exposes it.
+  s.discordAppId = DISCORD_APP_ID;
   if (!CLICK_ACTIONS.includes(s.clickAction)) s.clickAction = DEFAULTS.clickAction;
   if (!DOUBLE_ACTIONS.includes(s.doubleClickAction)) s.doubleClickAction = DEFAULTS.doubleClickAction;
   s.discordDetails = String(s.discordDetails ?? DEFAULTS.discordDetails).trim().slice(0, 128);
@@ -167,4 +170,4 @@ function save(settings, { immediate = false } = {}) {
   return true;
 }
 
-module.exports = { DEFAULTS, IDLE_ACTIONS, CLICK_ACTIONS, DOUBLE_ACTIONS, load, save, sanitize, file };
+module.exports = { DEFAULTS, DISCORD_APP_ID, IDLE_ACTIONS, CLICK_ACTIONS, DOUBLE_ACTIONS, load, save, sanitize, file };
