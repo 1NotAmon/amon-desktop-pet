@@ -87,9 +87,9 @@ v1.3 把原本五個分類的淺色設定頁重做成 **Premium Dark** 桌面軟
 | `settings:sfx` | send | 請桌寵播放合成音效 |
 | `settings:export` / `settings:import` | invoke | 匯出／匯入 JSON（含 `app`、`version`、`exportedAt`） |
 | `settings:reset` | send | 恢復預設值（角色、位置一併重設） |
-| `settings:openFolder` | send | 開啟設定檔或素材資料夾 |
+| `settings:openFolder` | send | 開啟設定檔或使用者素材資料夾（`%APPDATA%\amon-desktop-pet\characters`） |
 | `characters:reload` | invoke | 重新掃描角色包 |
-| `skin:import` | invoke | 選擇 Skin PNG → 背景執行 `tools/build_one.py` → 切換角色 |
+| `skin:import` | invoke | 選擇 Skin PNG → Worker 執行內建 JS 建置器 → 切換角色 |
 | `pet:asset` / `pet:moveToDisplay` / `pet:center` | invoke | 讀取角色圖片、移動螢幕、置中 |
 | `settings:changed` / `settings:awareness` / `settings:discord` | 事件 | 主程序推送狀態 |
 
@@ -113,11 +113,11 @@ v1.3 把原本五個分類的淺色設定頁重做成 **Premium Dark** 桌面軟
 | 記憶體／CPU | 設定中心關閉後不保留視窗；桌寵隱藏時停止渲染 |
 | Windows 10/11 顯示 | Windows 11 實機截圖（本文件附圖） |
 
-自動化測試共 **44 項全部通過**，其中 9 項為 v1.3 新增。詳細結果見 [05 · 測試報告](05-test-report.md)。
+自動化測試共 **47 項全部通過**（v1.3 新增 9 項、v1.3.2 新增 3 項 Skin 建置器測項）。詳細結果見 [05 · 測試報告](05-test-report.md)。
 
 ## 8. 已知限制
 
 - 不支援把設定中心縮到比 900×600 更小；再小會出現捲軸而不是裁切。
-- Skin 匯入需要本機 Python 3（含 Pillow、numpy）；找不到時會顯示錯誤訊息，不影響其他功能。
+- Skin 匯入使用內建的 JavaScript 建置器，不需要 Python；只接受 64×64 或舊版 64×32 的 Minecraft Skin PNG，其他尺寸會顯示「不支援的 Skin 尺寸」。產生一次約 1.5–2.5 秒（19 組動作、57 張圖集）。
 - 開機啟動使用 Electron 的 `setLoginItemSettings`，Windows 上寫入登錄檔 `Run` 機碼；免安裝版的路徑變更後需重新開關一次。
 - 「全螢幕偵測」在桌面感知頁以狀態呈現，實際開關是「全螢幕時自動隱藏」，兩者共用同一個判定來源。

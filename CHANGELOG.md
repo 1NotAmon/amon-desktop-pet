@@ -2,6 +2,28 @@
 
 本專案遵循 [Keep a Changelog](https://keepachangelog.com/zh-TW/1.1.0/) 格式。
 
+## [1.3.2] - 2026-12-05
+
+### Fixed
+
+- **Skin 匯入在免安裝版完全不能用**：舊版會呼叫 `tools/build_one.py`，但打包設定只包含 `src/`、`assets/` 與 `package.json`，`tools/` 根本不在 exe 裡，
+  按下「匯入 Minecraft Skin」只會得到「找不到 tools/build_one.py」。現在改成內建的純 JavaScript 建置器（`src/character-builder/`），在 Worker 中
+  產生角色包，免安裝版不需安裝 Python、Pillow、numpy 也能匯入。
+- 角色包原本寫進 `assets/characters/`，打包後是 asar 內的唯讀路徑（免安裝版則解壓到暫存資料夾，關掉就消失）。現在使用者角色一律存到
+  `%APPDATA%\amon-desktop-pet\characters\<id>\`，與內建角色一起列出（同 ID 以使用者版本優先），重新啟動後仍在。
+- 匯入失敗（例如 Skin 尺寸不支援）時會清掉半成品資料夾，不再留下壞掉的角色。
+- 「開啟素材資料夾」與系統匣選單改為開啟使用者角色目錄。
+
+### Changed
+
+- 匯入過程顯示百分比進度與完成秒數（19 組動作、57 張圖集，約 1.5–2.5 秒），完成後自動切換角色。
+- `tools/petrender/` 的 Python 管線保留為參考實作與文件圖產生器，輸出與新 JS 建置器逐位元一致（cell 128×160、anchor 60.3/136.1）。
+
+### Tests
+
+- 新增「Skin 匯入（內建 JS 建置器）」、「不支援的 Skin 尺寸會被拒絕」與「Skin 匯入端到端（走正式匯入流程）」三項，
+  測試總數 **47 項全部通過**（dev 版）。
+
 ## [1.3.1] - 2026-12-05
 
 ### Fixed

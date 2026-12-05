@@ -83,7 +83,10 @@ drag 95 > fall 80 > recover 75 > happy 40 > wave/dance 30 > stretch 25 > yawn 24
 
 所有控制項都連到真實設定，**即時生效**並寫入 `%APPDATA%\amon-desktop-pet\pet-settings.json`（防抖 250ms 存檔），重新啟動後保留。
 設定檔為 v3 格式；v1.0 的 `sleepAfter` 會自動遷移成 `idleSeconds` + `idleAction`。
-Skin 匯入會呼叫 `tools/build_one.py` 在背景產生角色包（不阻塞介面），完成後自動切換角色。
+Skin 匯入由內建的 JavaScript 建置器（`src/character-builder/`）在 Worker 中產生角色包，**不需要 Python**，
+免安裝版也能直接用；進度會顯示在匯入按鈕下方，完成後自動切換角色。
+新的角色包存到 `%APPDATA%\amon-desktop-pet\characters\<id>\`（打包後程式目錄是唯讀的，所以使用者角色一律放這裡），
+內建的 `assets/characters/` 仍會一起列出，同一 ID 以使用者版本為優先。
 
 ### Discord Rich Presence
 
@@ -113,7 +116,7 @@ Skin 匯入會呼叫 `tools/build_one.py` 在背景產生角色包（不阻塞�
 
 ### 方式 A：免安裝版（Windows）
 
-雙擊 **Amon-DesktopPet-1.3.1.exe**（單一檔案，不需安裝；放在 `dist/`）。
+雙擊 **Amon-DesktopPet-1.3.2.exe**（單一檔案，不需安裝；放在 `dist/`）。
 
 - 第一次執行 Windows SmartScreen 可能提示「Windows 已保護您的電腦」→ 點「更多資訊」→「仍要執行」。
 - 圖示會在系統匣（右下角），右鍵可切換角色、大小、動作、設定中心或離開。
@@ -136,7 +139,7 @@ macOS / Linux 若遇到沙箱問題，可改用 `npx electron . --no-sandbox`。
 npm test
 ```
 
-會實際啟動桌寵，依序驗證 44 項行為（感知、動畫、優先級、閒置、螢幕、設定、自主行為、渲染暫停、Discord、v1.3 新設定），
+會實際啟動桌寵，依序驗證 47 項行為（感知、動畫、優先級、閒置、螢幕、設定、自主行為、渲染暫停、Discord、v1.3 新設定、Skin 匯入），
 輸出 `test-shots/test-report.json` 與截圖後自動關閉。測試不會建立自己的全螢幕視窗，避免搶走你的焦點。
 另有 `PET_UI_TEST=<檔案>` 會自動點擊設定中心每個頁面與控制項，驗證設定真的寫入。
 
@@ -177,14 +180,22 @@ src/
     behavior.js         自主行為引擎（冷卻、隨機間隔、中斷）
     pet.js              狀態機、物理、渲染、滑鼠互動、感知整合
     settings.html/css/js 設定中心介面
+  character-builder/    純 JS 角色建置器（Skin 匯入用，免 Python）
+    png.js              PNG 解碼／編碼
+    skin.js             Skin UV 解析、第二層外觀、表情臉
+    model.js            盒模型、比例、關節樞軸
+    anim.js             19 組動作
+    render.js           正交光柵化、z-buffer、描邊、2× 超取樣
+    build.js            輸出雪碧圖與 character.json
+    worker.js           Worker 入口（背景建置）
 assets/
   skins/                原始 Skin
-  characters/           角色包（每包 19 動作 × 3 視角雪碧圖 + character.json）
+  characters/           內建角色包（每包 19 動作 × 3 視角雪碧圖 + character.json）
   icons/                圖示
 tools/
-  petrender/            UV 解析、盒模型、渲染、動畫、建置
-  build_characters.py   一鍵重建所有角色包
-  build_one.py          由設定中心匯入單一 Skin 時使用
+  petrender/            Python 參考實作（與 character-builder 輸出一致）
+  build_characters.py   一鍵重建所有內建角色包
+  build_one.py          命令列匯入單一 Skin（開發用）
   make_v11_docs.py      動作總覽圖
   probe_foreground.js   前景視窗診斷
 docs/                   設計文件與圖片
@@ -195,16 +206,20 @@ test-shots/             測試輸出（報告與截圖）
 
 ## 重建角色素材
 
-換一張 64×64 Skin，或修改 `tools/petrender/anim.py` 的動作後：
+一般使用者直接在設定中心「外觀 → Skin 匯入」選 64×64（或舊版 64×32）Skin PNG 就好，幾秒內完成並自動切換角色。
+
+開發時若要重建內建角色包，可以改用 Node 的建置器（不需要 Python）：
 
 ```bash
-python tools/build_characters.py
-python tools/make_v11_docs.py red_boy front
+node -e "require('./src/character-builder/build').build('assets/skins/red_boy_skin.png','red_boy','阿孟','chibi','assets/characters/red_boy')"
 ```
 
-管線流程：`skinparse.py`（UV → 每個面貼圖、眨眼／睡臉／哈欠臉）→ `model.py`（盒模型、比例、關節樞軸）→
-`anim.py`（19 組姿勢函式）→ `render.py`（正交光線投射、逐面明暗、overlay 外擴、描邊）→
-`build.py`（輸出雪碧圖與 `character.json`）。
+`tools/petrender/` 是等價的 Python 參考實作（`python tools/build_characters.py`、`python tools/make_v11_docs.py red_boy front`），
+用於產生文件圖片與交叉驗證；兩邊輸出必須一致。
+
+管線流程：`skin.js`／`skinparse.py`（UV → 每個面貼圖、第二層外觀、眨眼／睡臉／哈欠臉）→ `model.py`（盒模型、比例、關節樞軸）→
+`anim.py`（19 組姿勢函式）→ `render.js`／`render.py`（正交光柵化、逐面明暗、外擴、描邊）→
+`build.js`／`build.py`（輸出雪碧圖與 `character.json`）。
 
 ---
 

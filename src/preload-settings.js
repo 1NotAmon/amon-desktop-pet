@@ -28,5 +28,6 @@ contextBridge.exposeInMainWorld('settingsAPI', {
 
   onChange: (cb) => ipcRenderer.on('settings:changed', (e, s) => cb(s)),
   onAwareness: (cb) => ipcRenderer.on('settings:awareness', (e, s) => cb(s)),
-  onDiscord: (cb) => ipcRenderer.on('settings:discord', (e, s) => cb(s))
+  onDiscord: (cb) => ipcRenderer.on('settings:discord', (e, s) => cb(s)),
+  onSkinProgress: (cb) => ipcRenderer.on('settings:skin-progress', (e, p) => cb(p))
 });

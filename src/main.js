@@ -13,7 +13,7 @@
 const { app, BrowserWindow, ipcMain, screen, Tray, Menu, nativeImage, shell, dialog } = require('electron');
 const path = require('path');
 const fs = require('fs');
-const { spawn } = require('child_process');
+const { Worker } = require('worker_threads');
 
 const settingsStore = require('./settings');
 const { Awareness } = require('./awareness');
@@ -25,9 +25,21 @@ if (process.argv.includes('--software') || process.env.PET_SOFTWARE === '1') {
 }
 
 const ROOT = path.join(__dirname, '..');
-const CHAR_DIR = path.join(ROOT, 'assets', 'characters');
+const CHAR_DIR = path.join(ROOT, 'assets', 'characters'); // bundled packs (read-only inside the app)
 const ICON_PATH = path.join(ROOT, 'assets', 'icons', 'tray.png');
 const ICON_PATH_BIG = path.join(ROOT, 'assets', 'icons', 'icon.png');
+
+// Skins imported by the user are written next to the settings file so they
+// survive updates (the packaged app directory is read-only / temporary).
+function userCharDir() {
+  const dir = path.join(app.getPath('userData'), 'characters');
+  try { fs.mkdirSync(dir, { recursive: true }); } catch (err) { /* ignore */ }
+  return dir;
+}
+
+function characterRoots() {
+  return [userCharDir(), CHAR_DIR];
+}
 
 const BUBBLE_SPACE = 104;   // px reserved above the sprite for speech bubbles
 const SIDE_PADDING = 28;    // px of transparent breathing room on both sides
@@ -44,8 +56,6 @@ const ACTIONS = [
 // Rich Presence assets (keys as uploaded in the Discord developer portal).
 const DISCORD_LARGE_IMAGE = 'amon_pet';
 const DISCORD_SMALL_IMAGE = 'amon_icon';
-const PYTHON = process.env.PET_PYTHON
-  || path.join(process.env.LOCALAPPDATA || '', 'Programs', 'Python', 'Python314', 'python.exe');
 
 const S = {
   win: null,
@@ -80,22 +90,26 @@ app.commandLine.appendSwitch('autoplay-policy', 'no-user-gesture-required');
 // character packs
 // ---------------------------------------------------------------------------
 function scanCharacters() {
-  if (!fs.existsSync(CHAR_DIR)) return [];
-  return fs.readdirSync(CHAR_DIR)
-    .map((name) => path.join(CHAR_DIR, name))
-    .filter((dir) => fs.existsSync(path.join(dir, 'character.json')))
-    .map((dir) => {
+  const seen = new Set();
+  const list = [];
+  for (const root of characterRoots()) {
+    if (!fs.existsSync(root)) continue;
+    for (const name of fs.readdirSync(root)) {
+      const dir = path.join(root, name);
+      const manifestFile = path.join(dir, 'character.json');
+      if (!fs.existsSync(manifestFile)) continue;
       try {
-        const manifest = JSON.parse(fs.readFileSync(path.join(dir, 'character.json'), 'utf8'));
+        const manifest = JSON.parse(fs.readFileSync(manifestFile, 'utf8'));
+        if (seen.has(manifest.id)) continue; // user packs win over bundled ones
         manifest.dir = dir;
-        return manifest;
+        seen.add(manifest.id);
+        list.push(manifest);
       } catch (err) {
         console.error('bad character pack', dir, err);
-        return null;
       }
-    })
-    .filter(Boolean)
-    .sort((a, b) => (a.order ?? 99) - (b.order ?? 99));
+    }
+  }
+  return list.sort((a, b) => (a.order ?? 99) - (b.order ?? 99));
 }
 
 function findCharacter(id) {
@@ -570,7 +584,7 @@ function buildTray() {
     { label: '設定中心…', click: openSettingsWindow },
     { label: '永遠置頂', type: 'checkbox', checked: S.settings.alwaysOnTop, click: (mi) => { updateSettings({ alwaysOnTop: mi.checked }); applyAlwaysOnTop(); } },
     { label: '回到桌面底部', click: () => send('pet:action', 'ground') },
-    { label: '開啟素材資料夾', click: () => shell.openPath(CHAR_DIR) },
+    { label: '開啟素材資料夾', click: () => shell.openPath(userCharDir()) },
     { type: 'separator' },
     { label: '離開', click: () => { S.quitting = true; app.quit(); } }
   ]);
@@ -789,7 +803,11 @@ ipcMain.handle('pet:init', () => payload());
 
 ipcMain.handle('pet:asset', (evt, file) => {
   const resolved = path.resolve(String(file));
-  if (!resolved.startsWith(path.resolve(CHAR_DIR))) throw new Error('asset outside character folder');
+  const inside = characterRoots().some((root) => {
+    const base = path.resolve(root);
+    return resolved === base || resolved.startsWith(base + path.sep);
+  });
+  if (!inside) throw new Error('asset outside character folder');
   const ext = path.extname(resolved).toLowerCase();
   const mime = ext === '.png' ? 'image/png' : ext === '.jpg' ? 'image/jpeg' : 'application/octet-stream';
   return `data:${mime};base64,${fs.readFileSync(resolved).toString('base64')}`;
@@ -852,7 +870,7 @@ ipcMain.on('pet:savePosition', (evt, { x, y }) => {
   settingsStore.save(S.settings);
 });
 
-ipcMain.on('pet:openFolder', () => shell.openPath(CHAR_DIR));
+ipcMain.on('pet:openFolder', () => shell.openPath(userCharDir()));
 ipcMain.on('pet:openSettings', openSettingsWindow);
 ipcMain.on('pet:quit', () => { S.quitting = true; app.quit(); });
 ipcMain.on('pet:state', (evt, state) => onPetState(state));
@@ -896,7 +914,7 @@ ipcMain.on('settings:sfx', (evt, name) => send('pet:sfx', String(name || 'click'
 ipcMain.on('settings:openFolder', (evt, which) => {
   const target = which === 'settings' ? settingsStore.file()
     : which === 'userData' ? app.getPath('userData')
-      : CHAR_DIR;
+      : userCharDir();
   if (which === 'settings') { shell.showItemInFolder(target); return; }
   shell.openPath(target);
 });
@@ -957,6 +975,69 @@ ipcMain.handle('characters:reload', () => {
   return S.characters.map((c) => ({ id: c.id, name: c.name, profile: c.profile || null, dir: c.dir, cell: c.cell, anchor: c.anchor, clips: c.clips }));
 });
 
+/**
+ * Build a character pack from a skin file and make it the active character.
+ * Runs the renderer in a worker thread so the UI never blocks.
+ */
+async function importSkinFile(src) {
+  const id = `skin_${Date.now().toString(36)}`;
+  const name = path.basename(src, path.extname(src)).slice(0, 16) || '我的角色';
+  const outDir = path.join(userCharDir(), id);
+  const started = Date.now();
+  const result = await new Promise((resolve) => {
+    let settled = false;
+    let last = { done: 0, total: 57 };
+    const finish = (value) => { if (!settled) { settled = true; resolve(value); } };
+    let worker;
+    try {
+      worker = new Worker(path.join(__dirname, 'character-builder', 'worker.js'), {
+        workerData: { skinPath: src, id, name, outDir, profile: 'chibi', order: 10 }
+      });
+    } catch (e) {
+      finish({ ok: false, message: `無法啟動角色建置：${e.message}` });
+      return;
+    }
+    worker.on('message', (msg) => {
+      if (msg.type === 'progress') {
+        last = msg;
+        if (S.settingsWin && !S.settingsWin.isDestroyed()) {
+          S.settingsWin.webContents.send('settings:skin-progress', msg);
+        }
+      } else if (msg.type === 'done') {
+        finish({ ok: true, manifest: msg.manifest });
+      } else {
+        finish({ ok: false, message: msg.message });
+      }
+    });
+    worker.on('error', (e) => finish({ ok: false, message: `角色建置失敗：${e.message}` }));
+    worker.on('exit', (code) => {
+      if (code !== 0) finish({ ok: false, message: `角色建置失敗（exit ${code}，${last.done}/${last.total}）` });
+    });
+  });
+
+  if (!result.ok) {
+    try { fs.rmSync(outDir, { recursive: true, force: true }); } catch (e) { /* ignore */ }
+    return { ok: false, message: result.message };
+  }
+
+  S.characters = scanCharacters();
+  const pack = S.characters.find((c) => c.id === id);
+  if (!pack) return { ok: false, message: '角色已產生但無法載入，請重試' };
+  S.current = pack;
+  updateSettings({ characterId: id });
+  return {
+    ok: true,
+    id,
+    name: pack.name,
+    dir: pack.dir,
+    clips: Object.keys(pack.clips || {}).length,
+    ms: Date.now() - started,
+    characters: S.characters.map((c) => ({
+      id: c.id, name: c.name, profile: c.profile || null, clips: Object.keys(c.clips || {}).length
+    }))
+  };
+}
+
 ipcMain.handle('skin:import', async () => {
   const { canceled, filePaths } = await dialog.showOpenDialog(S.settingsWin, {
     title: '匯入 Minecraft Skin',
@@ -964,42 +1045,7 @@ ipcMain.handle('skin:import', async () => {
     filters: [{ name: 'Minecraft Skin PNG', extensions: ['png'] }]
   });
   if (canceled || !filePaths.length) return { ok: false, canceled: true };
-  const src = filePaths[0];
-  const id = `skin_${Date.now().toString(36)}`;
-  const name = path.basename(src, path.extname(src)).slice(0, 16) || '我的角色';
-  const script = path.join(ROOT, 'tools', 'build_one.py');
-  if (!fs.existsSync(script)) return { ok: false, message: '找不到 tools/build_one.py' };
-  return new Promise((resolve) => {
-    let out = '';
-    let done = false;
-    const finish = (result) => { if (!done) { done = true; resolve(result); } };
-    let proc;
-    try {
-      const python = fs.existsSync(PYTHON) ? PYTHON : 'python';
-      proc = spawn(python, [script, '--skin', src, '--id', id, '--name', name], { cwd: ROOT });
-    } catch (e) {
-      finish({ ok: false, message: e.message });
-      return;
-    }
-    proc.stdout.on('data', (d) => { out += d.toString(); });
-    proc.stderr.on('data', (d) => { out += d.toString(); });
-    proc.on('error', (e) => finish({ ok: false, message: `無法啟動 Python：${e.message}` }));
-    proc.on('close', (code) => {
-      const list = scanCharacters();
-      S.characters = list;
-      const pack = list.find((c) => c.id === id);
-      if (code !== 0 || !pack) {
-        finish({ ok: false, message: `角色產生失敗（exit ${code}）`, log: out.slice(-4000) });
-        return;
-      }
-      switchCharacter(id);
-      finish({
-        ok: true, id, name: pack.name,
-        characters: list.map((c) => ({ id: c.id, name: c.name, profile: c.profile || null, clips: Object.keys(c.clips || {}).length })),
-        log: out.slice(-2000)
-      });
-    });
-  });
+  return importSkinFile(filePaths[0]);
 });
 
 ipcMain.on('settings:update', (evt, patch) => { updateSettings(patch); });
@@ -1089,7 +1135,8 @@ if (!app.requestSingleInstanceLock()) {
 
     if (process.env.PET_TEST || process.argv.includes('--test')) {
       require('./testkit').run({
-        app, S, send, syncVisibility, updateSettings, peek, nextDisplay, moveToDisplay, onDisplaysChanged
+        app, S, send, syncVisibility, updateSettings, peek, nextDisplay, moveToDisplay, onDisplaysChanged,
+        importSkinFile, userCharDir, scanCharacters
       });
     }
 

@@ -1,4 +1,4 @@
-# 05 · 測試報告（v1.1 – v1.3）
+# 05 · 測試報告（v1.1 – v1.3.2）
 
 測試環境：Windows 11（10.0.26300），單螢幕 1920×1080（工作區 1920×1032，縮放 100%），
 Electron 33.4.11，Node 18+，`koffi` 原生探針可用。
@@ -7,7 +7,7 @@ Electron 33.4.11，Node 18+，`koffi` 原生探針可用。
 
 執行方式：`electron . --test --software`，由 `src/testkit.js` 驅動，結果寫入 `test-shots/test-report.json`。
 
-**結果：44 passed, 0 failed**（v1.1 的 32 項 + v1.2 的 4 項 Discord + v1.3 新增 8 項設定與角色測項；另以 `PET_UI_TEST` 驗證 11 頁 UI 互動）。
+**結果：47 passed, 0 failed**（v1.1 的 32 項 + v1.2 的 4 項 Discord + v1.3 的 8 項設定與角色測項 + v1.3.2 的 3 項 Skin 建置器測項；另以 `PET_UI_TEST` 驗證 11 頁 UI 互動）。
 
 | # | 測項 | 驗證內容 | 結果 |
 |---|---|---|---|
@@ -45,6 +45,11 @@ Electron 33.4.11，Node 18+，`koffi` 原生探針可用。
 | 40 | 顯示 / 隱藏桌寵（使用者） | 使用者隱藏後視窗消失，恢復後重新顯示 | PASS |
 | 41 | 低效能模式限制 FPS 與 DPI | `S.dpr === 1`，關閉後恢復 | PASS |
 | 42 | 音效與點擊反應設定 | 音量與點擊動作推送到渲染器、`pet:sfx` 不報錯 | PASS |
+| 43 | 角色切換即時套用 | 切換角色後視窗尺寸、`pet:character`、系統匣選單同步更新 | PASS |
+| 44 | 非法角色 ID 自動回退 | 不存在的 `characterId` 退回第一個角色 | PASS |
+| 45 | Skin 匯入（內建 JS 建置器） | 64×64 Skin → cell 128×160、57 張圖集，約 1.5 秒 | PASS |
+| 46 | 不支援的 Skin 尺寸會被拒絕 | 32×32 拋出「不支援的 Skin 尺寸」，不留檔案 | PASS |
+| 47 | Skin 匯入端到端 | 走正式 `importSkinFile()`：建置到使用者目錄、切換角色、寫入設定、57 組動作 | PASS |
 | UI | 設定中心互動（`PET_UI_TEST`） | 11 頁切換、開關、滑桿、下拉、文字、音效試聽、動畫預覽全部寫入真實設定 | PASS |
 
 > 測項 1 的日誌中可能出現 `fullscreen=true app=petitplanet.exe`：那是執行測試時使用者桌面上真實的全螢幕程式，桌寵正確地保持隱藏，測試比對的是「感知狀態與可見性一致」，因此仍為 PASS。
@@ -69,8 +74,8 @@ Electron 33.4.11，Node 18+，`koffi` 原生探針可用。
 
 | 產物 | 結果 |
 |---|---|
-| `dist/win-unpacked/Amon Desktop Pet.exe` | 啟動正常，自我測試 44/44 |
-| `dist/Amon-DesktopPet-1.3.1.exe`（portable） | 解壓啟動正常，自我測試 44/44 |
+| `dist/win-unpacked/Amon Desktop Pet.exe` | 啟動正常，自我測試 47/47 |
+| `dist/Amon-DesktopPet-1.3.2.exe`（portable） | 解壓啟動正常，自我測試 47/47 |
 
 ### 3-2. 設定中心驗證（v1.3）
 

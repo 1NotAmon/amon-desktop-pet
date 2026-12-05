@@ -524,7 +524,7 @@ $('#ap-folder').addEventListener('click', () => api.openFolder('characters'));
 $('#ap-import').addEventListener('click', async () => {
   const btn = $('#ap-import');
   btn.disabled = true;
-  log($('#ap-log'), '正在分析 Skin 並產生角色素材，可能需要幾秒…');
+  log($('#ap-log'), '正在分析 Skin 並產生角色素材…');
   try {
     const res = await api.importSkin();
     if (res && res.ok) {
@@ -533,7 +533,7 @@ $('#ap-import').addEventListener('click', async () => {
       renderCharacters();
       refreshPreviews();
       renderAnimations();
-      log($('#ap-log'), `完成：${res.name}（${res.id}）\n${res.log || ''}`.trim(), 'ok');
+      log($('#ap-log'), `完成：${res.name}（${res.id}）${res.ms ? `，${(res.ms / 1000).toFixed(1)} 秒` : ''}\n素材位置：${res.dir || ''}`.trim(), 'ok');
       toast(`已匯入 ${res.name}`);
     } else if (res && res.canceled) {
       log($('#ap-log'), '');
@@ -689,6 +689,12 @@ api.onDiscord((d) => {
   if (!d) return;
   state.discord = d;
   renderDiscord();
+});
+
+api.onSkinProgress((p) => {
+  if (!p || !p.total) return;
+  const pct = Math.round((p.done / p.total) * 100);
+  log($('#ap-log'), `正在產生角色素材… ${pct}%（${p.done}/${p.total}）`);
 });
 
 bindControls();

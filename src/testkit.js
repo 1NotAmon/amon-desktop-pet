@@ -20,7 +20,10 @@ const { screen } = require('electron');
 const OUT_DIR = process.env.PET_TEST_DIR || path.join(__dirname, '..', 'test-shots');
 
 function run(ctx) {
-  const { app, S, send, syncVisibility, updateSettings, peek, onDisplaysChanged } = ctx;
+  const { app, S, send, syncVisibility, updateSettings, peek, onDisplaysChanged, scanCharacters } = ctx;
+  // 固定模擬閒置時間，避免使用者離開電腦時真實閒置時間讓角色先睡著，
+  // 導致「動畫播完回到待機」等測項失敗（測項本身會再自行模擬閒置）。
+  S.awareness.simulate({ idleSeconds: 0 });
   const report = { startedAt: new Date().toISOString(), version: app.getVersion(), steps: [], errors: [] };
   fs.mkdirSync(OUT_DIR, { recursive: true });
 
@@ -464,8 +467,60 @@ function run(ctx) {
       record('非法角色 ID 自動回退', ok, `characterId=${S.settings.characterId}`);
     });
 
+    await step('Skin 匯入（內建 JS 建置器）', async () => {
+      const { build } = require('./character-builder/build');
+      const { decodePng } = require('./character-builder/png');
+      const skin = path.join(__dirname, '..', 'assets', 'skins', 'red_boy_skin.png');
+      const out = path.join(OUT_DIR, 'packs', 'import_test');
+      fs.rmSync(out, { recursive: true, force: true });
+      const t0 = Date.now();
+      const res = build(skin, 'import_test', '匯入測試', 'chibi', out, { preview: false });
+      const m = res.manifest;
+      const sheet = decodePng(fs.readFileSync(path.join(out, m.clips['idle/front'].sheet)));
+      const ok = fs.existsSync(path.join(out, 'character.json'))
+        && m.cell.w === 128 && m.cell.h === 160
+        && sheet.width === m.cell.w * m.clips['idle/front'].frames
+        && sheet.height === m.cell.h
+        && Object.keys(m.clips).length === 57;
+      record('Skin 匯入（內建 JS 建置器）', ok,
+        `cell=${m.cell.w}x${m.cell.h} clips=${Object.keys(m.clips).length} ${Date.now() - t0}ms`);
+    });
+
+    await step('不支援的 Skin 尺寸會被拒絕', async () => {
+      const { build } = require('./character-builder/build');
+      const { encodePng } = require('./character-builder/png');
+      const bad = path.join(OUT_DIR, 'packs', 'bad_skin.png');
+      fs.mkdirSync(path.dirname(bad), { recursive: true });
+      fs.writeFileSync(bad, encodePng(32, 32, new Uint8Array(32 * 32 * 4).fill(255)));
+      let rejected = false;
+      try {
+        build(bad, 'bad_skin', '壞掉的 Skin', 'chibi', path.join(OUT_DIR, 'packs', 'bad_skin'), { clips: ['idle'] });
+      } catch (e) {
+        rejected = /不支援的 Skin 尺寸/.test(e.message);
+      }
+      record('不支援的 Skin 尺寸會被拒絕', rejected, `rejected=${rejected}`);
+    });
+
+    await step('Skin 匯入端到端（走正式匯入流程）', async () => {
+      const skin = path.join(__dirname, '..', 'assets', 'skins', 'red_boy_skin.png');
+      const original = S.settings.characterId;
+      const res = await ctx.importSkinFile(skin);
+      const dirOk = !!res.dir && res.dir.startsWith(ctx.userCharDir() + path.sep);
+      const switched = res.ok && S.current && S.current.id === res.id && S.settings.characterId === res.id;
+      const listed = res.ok && res.characters.some((c) => c.id === res.id);
+      const hasFiles = res.ok && fs.existsSync(path.join(res.dir, 'character.json'));
+      const ok = !!res.ok && dirOk && switched && listed && hasFiles && res.clips === 57;
+      record('Skin 匯入端到端（走正式匯入流程）', ok,
+        `ok=${res.ok} dir=${dirOk} switched=${switched} clips=${res.clips} ${res.ms}ms ${res.message || ''}`);
+      if (res.ok) {
+        updateSettings({ characterId: original });
+        try { fs.rmSync(res.dir, { recursive: true, force: true }); } catch (e) { /* ignore */ }
+        S.characters = scanCharacters();
+      }
+    });
+
     // restore a clean state
-    S.awareness.simulate({ fullscreen: false, locked: false, suspended: false, idleSeconds: 0, foreground: null });
+    S.awareness.resetSimulation();
     updateSettings({ autonomous: true, randomActionFreq: 20, idleSeconds: 60 });
     syncVisibility();
 
