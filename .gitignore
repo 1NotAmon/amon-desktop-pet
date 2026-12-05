@@ -1,0 +1,8 @@
+node_modules/
+dist/
+.tmp/
+.electron-cache/
+.npm-cache/
+__pycache__/
+*.log
+test-shots/packaged/

@@ -1,0 +1,41 @@
+{
+  "name": "amon-desktop-pet",
+  "version": "1.3.1",
+  "description": "Amon Desktop Pet - a 2D desktop pet generated from a Minecraft skin, with desktop awareness, 19 animations and an autonomous behaviour engine.",
+  "main": "src/main.js",
+  "author": "",
+  "license": "MIT",
+  "scripts": {
+    "start": "electron .",
+    "dev": "electron . --dev",
+    "test": "electron . --test",
+    "build:characters": "python tools/build_characters.py",
+    "dist:win": "electron-builder --win portable --x64",
+    "dist:mac": "electron-builder --mac zip",
+    "dist:linux": "electron-builder --linux AppImage"
+  },
+  "dependencies": {
+    "koffi": "^2.9.0"
+  },
+  "devDependencies": {
+    "electron": "^33.2.0",
+    "electron-builder": "^25.1.8"
+  },
+  "build": {
+    "appId": "com.manus.amondesktoppet",
+    "productName": "Amon Desktop Pet",
+    "files": [
+      "src/**/*",
+      "assets/**/*",
+      "package.json"
+    ],
+    "win": {
+      "target": [
+        "portable"
+      ]
+    },
+    "portable": {
+      "artifactName": "Amon-DesktopPet-${version}.exe"
+    }
+  }
+}

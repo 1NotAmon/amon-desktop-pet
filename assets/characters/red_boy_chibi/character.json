@@ -1,0 +1,407 @@
+{
+  "id": "red_boy_chibi",
+  "name": "阿孟（Q版）",
+  "order": 2,
+  "version": 1,
+  "generator": "skin2pet 1.0",
+  "profile": "chibi",
+  "ppu": 4,
+  "cell": {
+    "w": 128,
+    "h": 160
+  },
+  "anchor": {
+    "x": 60.3,
+    "y": 136.1
+  },
+  "views": [
+    "front",
+    "side",
+    "back"
+  ],
+  "clips": {
+    "idle/front": {
+      "sheet": "sheets/idle_front.png",
+      "frames": 6,
+      "fps": 6,
+      "loop": true
+    },
+    "idle/side": {
+      "sheet": "sheets/idle_side.png",
+      "frames": 6,
+      "fps": 6,
+      "loop": true
+    },
+    "idle/back": {
+      "sheet": "sheets/idle_back.png",
+      "frames": 6,
+      "fps": 6,
+      "loop": true
+    },
+    "walk/front": {
+      "sheet": "sheets/walk_front.png",
+      "frames": 8,
+      "fps": 12,
+      "loop": true
+    },
+    "walk/side": {
+      "sheet": "sheets/walk_side.png",
+      "frames": 8,
+      "fps": 12,
+      "loop": true
+    },
+    "walk/back": {
+      "sheet": "sheets/walk_back.png",
+      "frames": 8,
+      "fps": 12,
+      "loop": true
+    },
+    "run/front": {
+      "sheet": "sheets/run_front.png",
+      "frames": 8,
+      "fps": 15,
+      "loop": true
+    },
+    "run/side": {
+      "sheet": "sheets/run_side.png",
+      "frames": 8,
+      "fps": 15,
+      "loop": true
+    },
+    "run/back": {
+      "sheet": "sheets/run_back.png",
+      "frames": 8,
+      "fps": 15,
+      "loop": true
+    },
+    "wave/front": {
+      "sheet": "sheets/wave_front.png",
+      "frames": 8,
+      "fps": 12,
+      "loop": false
+    },
+    "wave/side": {
+      "sheet": "sheets/wave_side.png",
+      "frames": 8,
+      "fps": 12,
+      "loop": false
+    },
+    "wave/back": {
+      "sheet": "sheets/wave_back.png",
+      "frames": 8,
+      "fps": 12,
+      "loop": false
+    },
+    "dance/front": {
+      "sheet": "sheets/dance_front.png",
+      "frames": 8,
+      "fps": 10,
+      "loop": true
+    },
+    "dance/side": {
+      "sheet": "sheets/dance_side.png",
+      "frames": 8,
+      "fps": 10,
+      "loop": true
+    },
+    "dance/back": {
+      "sheet": "sheets/dance_back.png",
+      "frames": 8,
+      "fps": 10,
+      "loop": true
+    },
+    "crouch/front": {
+      "sheet": "sheets/crouch_front.png",
+      "frames": 4,
+      "fps": 6,
+      "loop": true
+    },
+    "crouch/side": {
+      "sheet": "sheets/crouch_side.png",
+      "frames": 4,
+      "fps": 6,
+      "loop": true
+    },
+    "crouch/back": {
+      "sheet": "sheets/crouch_back.png",
+      "frames": 4,
+      "fps": 6,
+      "loop": true
+    },
+    "yawn/front": {
+      "sheet": "sheets/yawn_front.png",
+      "frames": 8,
+      "fps": 6,
+      "loop": false
+    },
+    "yawn/side": {
+      "sheet": "sheets/yawn_side.png",
+      "frames": 8,
+      "fps": 6,
+      "loop": false
+    },
+    "yawn/back": {
+      "sheet": "sheets/yawn_back.png",
+      "frames": 8,
+      "fps": 6,
+      "loop": false
+    },
+    "lookaround/front": {
+      "sheet": "sheets/lookaround_front.png",
+      "frames": 8,
+      "fps": 6,
+      "loop": true
+    },
+    "lookaround/side": {
+      "sheet": "sheets/lookaround_side.png",
+      "frames": 8,
+      "fps": 6,
+      "loop": true
+    },
+    "lookaround/back": {
+      "sheet": "sheets/lookaround_back.png",
+      "frames": 8,
+      "fps": 6,
+      "loop": true
+    },
+    "stretch/front": {
+      "sheet": "sheets/stretch_front.png",
+      "frames": 8,
+      "fps": 8,
+      "loop": false
+    },
+    "stretch/side": {
+      "sheet": "sheets/stretch_side.png",
+      "frames": 8,
+      "fps": 8,
+      "loop": false
+    },
+    "stretch/back": {
+      "sheet": "sheets/stretch_back.png",
+      "frames": 8,
+      "fps": 8,
+      "loop": false
+    },
+    "fall/front": {
+      "sheet": "sheets/fall_front.png",
+      "frames": 4,
+      "fps": 10,
+      "loop": true
+    },
+    "fall/side": {
+      "sheet": "sheets/fall_side.png",
+      "frames": 4,
+      "fps": 10,
+      "loop": true
+    },
+    "fall/back": {
+      "sheet": "sheets/fall_back.png",
+      "frames": 4,
+      "fps": 10,
+      "loop": true
+    },
+    "recover/front": {
+      "sheet": "sheets/recover_front.png",
+      "frames": 6,
+      "fps": 9,
+      "loop": false
+    },
+    "recover/side": {
+      "sheet": "sheets/recover_side.png",
+      "frames": 6,
+      "fps": 9,
+      "loop": false
+    },
+    "recover/back": {
+      "sheet": "sheets/recover_back.png",
+      "frames": 6,
+      "fps": 9,
+      "loop": false
+    },
+    "peek/front": {
+      "sheet": "sheets/peek_front.png",
+      "frames": 6,
+      "fps": 5,
+      "loop": true
+    },
+    "peek/side": {
+      "sheet": "sheets/peek_side.png",
+      "frames": 6,
+      "fps": 5,
+      "loop": true
+    },
+    "peek/back": {
+      "sheet": "sheets/peek_back.png",
+      "frames": 6,
+      "fps": 5,
+      "loop": true
+    },
+    "sit/front": {
+      "sheet": "sheets/sit_front.png",
+      "frames": 4,
+      "fps": 4,
+      "loop": true
+    },
+    "sit/side": {
+      "sheet": "sheets/sit_side.png",
+      "frames": 4,
+      "fps": 4,
+      "loop": true
+    },
+    "sit/back": {
+      "sheet": "sheets/sit_back.png",
+      "frames": 4,
+      "fps": 4,
+      "loop": true
+    },
+    "sitedge/front": {
+      "sheet": "sheets/sitedge_front.png",
+      "frames": 6,
+      "fps": 5,
+      "loop": true
+    },
+    "sitedge/side": {
+      "sheet": "sheets/sitedge_side.png",
+      "frames": 6,
+      "fps": 5,
+      "loop": true
+    },
+    "sitedge/back": {
+      "sheet": "sheets/sitedge_back.png",
+      "frames": 6,
+      "fps": 5,
+      "loop": true
+    },
+    "sleep/front": {
+      "sheet": "sheets/sleep_front.png",
+      "frames": 4,
+      "fps": 3,
+      "loop": true
+    },
+    "sleep/side": {
+      "sheet": "sheets/sleep_side.png",
+      "frames": 4,
+      "fps": 3,
+      "loop": true
+    },
+    "sleep/back": {
+      "sheet": "sheets/sleep_back.png",
+      "frames": 4,
+      "fps": 3,
+      "loop": true
+    },
+    "sleepdeep/front": {
+      "sheet": "sheets/sleepdeep_front.png",
+      "frames": 6,
+      "fps": 2,
+      "loop": true
+    },
+    "sleepdeep/side": {
+      "sheet": "sheets/sleepdeep_side.png",
+      "frames": 6,
+      "fps": 2,
+      "loop": true
+    },
+    "sleepdeep/back": {
+      "sheet": "sheets/sleepdeep_back.png",
+      "frames": 6,
+      "fps": 2,
+      "loop": true
+    },
+    "drag/front": {
+      "sheet": "sheets/drag_front.png",
+      "frames": 4,
+      "fps": 8,
+      "loop": true
+    },
+    "drag/side": {
+      "sheet": "sheets/drag_side.png",
+      "frames": 4,
+      "fps": 8,
+      "loop": true
+    },
+    "drag/back": {
+      "sheet": "sheets/drag_back.png",
+      "frames": 4,
+      "fps": 8,
+      "loop": true
+    },
+    "happy/front": {
+      "sheet": "sheets/happy_front.png",
+      "frames": 8,
+      "fps": 14,
+      "loop": false
+    },
+    "happy/side": {
+      "sheet": "sheets/happy_side.png",
+      "frames": 8,
+      "fps": 14,
+      "loop": false
+    },
+    "happy/back": {
+      "sheet": "sheets/happy_back.png",
+      "frames": 8,
+      "fps": 14,
+      "loop": false
+    },
+    "blink/front": {
+      "sheet": "sheets/blink_front.png",
+      "frames": 4,
+      "fps": 12,
+      "loop": false
+    },
+    "blink/side": {
+      "sheet": "sheets/blink_side.png",
+      "frames": 4,
+      "fps": 12,
+      "loop": false
+    },
+    "blink/back": {
+      "sheet": "sheets/blink_back.png",
+      "frames": 4,
+      "fps": 12,
+      "loop": false
+    }
+  },
+  "palette": [
+    {
+      "hex": "#b40606",
+      "count": 591
+    },
+    {
+      "hex": "#000000",
+      "count": 476
+    },
+    {
+      "hex": "#704949",
+      "count": 344
+    },
+    {
+      "hex": "#fef6d5",
+      "count": 220
+    },
+    {
+      "hex": "#d8d8d8",
+      "count": 77
+    },
+    {
+      "hex": "#920707",
+      "count": 40
+    },
+    {
+      "hex": "#515050",
+      "count": 2
+    },
+    {
+      "hex": "#d50000",
+      "count": 2
+    }
+  ],
+  "source": {
+    "skin_sha256": "184be318a96f3fce",
+    "skin_size": [
+      64,
+      64
+    ]
+  }
+}

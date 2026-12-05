@@ -1,0 +1,376 @@
+{
+  "id": "test_slime",
+  "name": "測試史萊姆",
+  "order": 90,
+  "version": 1,
+  "generator": "petrender test-asset 1.0",
+  "profile": "blob",
+  "ppu": 4,
+  "cell": {
+    "w": 61,
+    "h": 78
+  },
+  "anchor": {
+    "x": 30.1,
+    "y": 70.3
+  },
+  "views": [
+    "front",
+    "side",
+    "back"
+  ],
+  "clips": {
+    "idle/front": {
+      "sheet": "sheets/idle_front.png",
+      "frames": 4,
+      "fps": 6,
+      "loop": true
+    },
+    "idle/side": {
+      "sheet": "sheets/idle_side.png",
+      "frames": 4,
+      "fps": 6,
+      "loop": true
+    },
+    "idle/back": {
+      "sheet": "sheets/idle_back.png",
+      "frames": 4,
+      "fps": 6,
+      "loop": true
+    },
+    "walk/front": {
+      "sheet": "sheets/walk_front.png",
+      "frames": 6,
+      "fps": 10,
+      "loop": true
+    },
+    "walk/side": {
+      "sheet": "sheets/walk_side.png",
+      "frames": 6,
+      "fps": 10,
+      "loop": true
+    },
+    "walk/back": {
+      "sheet": "sheets/walk_back.png",
+      "frames": 6,
+      "fps": 10,
+      "loop": true
+    },
+    "run/front": {
+      "sheet": "sheets/run_front.png",
+      "frames": 6,
+      "fps": 13,
+      "loop": true
+    },
+    "run/side": {
+      "sheet": "sheets/run_side.png",
+      "frames": 6,
+      "fps": 13,
+      "loop": true
+    },
+    "run/back": {
+      "sheet": "sheets/run_back.png",
+      "frames": 6,
+      "fps": 13,
+      "loop": true
+    },
+    "happy/front": {
+      "sheet": "sheets/happy_front.png",
+      "frames": 6,
+      "fps": 12,
+      "loop": false
+    },
+    "happy/side": {
+      "sheet": "sheets/happy_side.png",
+      "frames": 6,
+      "fps": 12,
+      "loop": false
+    },
+    "happy/back": {
+      "sheet": "sheets/happy_back.png",
+      "frames": 6,
+      "fps": 12,
+      "loop": false
+    },
+    "sleep/front": {
+      "sheet": "sheets/sleep_front.png",
+      "frames": 4,
+      "fps": 2.5,
+      "loop": true
+    },
+    "sleep/side": {
+      "sheet": "sheets/sleep_side.png",
+      "frames": 4,
+      "fps": 2.5,
+      "loop": true
+    },
+    "sleep/back": {
+      "sheet": "sheets/sleep_back.png",
+      "frames": 4,
+      "fps": 2.5,
+      "loop": true
+    },
+    "sleepdeep/front": {
+      "sheet": "sheets/sleepdeep_front.png",
+      "frames": 4,
+      "fps": 2,
+      "loop": true
+    },
+    "sleepdeep/side": {
+      "sheet": "sheets/sleepdeep_side.png",
+      "frames": 4,
+      "fps": 2,
+      "loop": true
+    },
+    "sleepdeep/back": {
+      "sheet": "sheets/sleepdeep_back.png",
+      "frames": 4,
+      "fps": 2,
+      "loop": true
+    },
+    "sit/front": {
+      "sheet": "sheets/sit_front.png",
+      "frames": 4,
+      "fps": 4,
+      "loop": true
+    },
+    "sit/side": {
+      "sheet": "sheets/sit_side.png",
+      "frames": 4,
+      "fps": 4,
+      "loop": true
+    },
+    "sit/back": {
+      "sheet": "sheets/sit_back.png",
+      "frames": 4,
+      "fps": 4,
+      "loop": true
+    },
+    "sitedge/front": {
+      "sheet": "sheets/sitedge_front.png",
+      "frames": 4,
+      "fps": 4,
+      "loop": true
+    },
+    "sitedge/side": {
+      "sheet": "sheets/sitedge_side.png",
+      "frames": 4,
+      "fps": 4,
+      "loop": true
+    },
+    "sitedge/back": {
+      "sheet": "sheets/sitedge_back.png",
+      "frames": 4,
+      "fps": 4,
+      "loop": true
+    },
+    "dance/front": {
+      "sheet": "sheets/dance_front.png",
+      "frames": 6,
+      "fps": 10,
+      "loop": true
+    },
+    "dance/side": {
+      "sheet": "sheets/dance_side.png",
+      "frames": 6,
+      "fps": 10,
+      "loop": true
+    },
+    "dance/back": {
+      "sheet": "sheets/dance_back.png",
+      "frames": 6,
+      "fps": 10,
+      "loop": true
+    },
+    "crouch/front": {
+      "sheet": "sheets/crouch_front.png",
+      "frames": 4,
+      "fps": 5,
+      "loop": true
+    },
+    "crouch/side": {
+      "sheet": "sheets/crouch_side.png",
+      "frames": 4,
+      "fps": 5,
+      "loop": true
+    },
+    "crouch/back": {
+      "sheet": "sheets/crouch_back.png",
+      "frames": 4,
+      "fps": 5,
+      "loop": true
+    },
+    "lookaround/front": {
+      "sheet": "sheets/lookaround_front.png",
+      "frames": 4,
+      "fps": 5,
+      "loop": true
+    },
+    "lookaround/side": {
+      "sheet": "sheets/lookaround_side.png",
+      "frames": 4,
+      "fps": 5,
+      "loop": true
+    },
+    "lookaround/back": {
+      "sheet": "sheets/lookaround_back.png",
+      "frames": 4,
+      "fps": 5,
+      "loop": true
+    },
+    "peek/front": {
+      "sheet": "sheets/peek_front.png",
+      "frames": 4,
+      "fps": 4,
+      "loop": true
+    },
+    "peek/side": {
+      "sheet": "sheets/peek_side.png",
+      "frames": 4,
+      "fps": 4,
+      "loop": true
+    },
+    "peek/back": {
+      "sheet": "sheets/peek_back.png",
+      "frames": 4,
+      "fps": 4,
+      "loop": true
+    },
+    "wave/front": {
+      "sheet": "sheets/wave_front.png",
+      "frames": 6,
+      "fps": 10,
+      "loop": false
+    },
+    "wave/side": {
+      "sheet": "sheets/wave_side.png",
+      "frames": 6,
+      "fps": 10,
+      "loop": false
+    },
+    "wave/back": {
+      "sheet": "sheets/wave_back.png",
+      "frames": 6,
+      "fps": 10,
+      "loop": false
+    },
+    "yawn/front": {
+      "sheet": "sheets/yawn_front.png",
+      "frames": 6,
+      "fps": 6,
+      "loop": false
+    },
+    "yawn/side": {
+      "sheet": "sheets/yawn_side.png",
+      "frames": 6,
+      "fps": 6,
+      "loop": false
+    },
+    "yawn/back": {
+      "sheet": "sheets/yawn_back.png",
+      "frames": 6,
+      "fps": 6,
+      "loop": false
+    },
+    "stretch/front": {
+      "sheet": "sheets/stretch_front.png",
+      "frames": 6,
+      "fps": 7,
+      "loop": false
+    },
+    "stretch/side": {
+      "sheet": "sheets/stretch_side.png",
+      "frames": 6,
+      "fps": 7,
+      "loop": false
+    },
+    "stretch/back": {
+      "sheet": "sheets/stretch_back.png",
+      "frames": 6,
+      "fps": 7,
+      "loop": false
+    },
+    "fall/front": {
+      "sheet": "sheets/fall_front.png",
+      "frames": 6,
+      "fps": 9,
+      "loop": true
+    },
+    "fall/side": {
+      "sheet": "sheets/fall_side.png",
+      "frames": 6,
+      "fps": 9,
+      "loop": true
+    },
+    "fall/back": {
+      "sheet": "sheets/fall_back.png",
+      "frames": 6,
+      "fps": 9,
+      "loop": true
+    },
+    "recover/front": {
+      "sheet": "sheets/recover_front.png",
+      "frames": 6,
+      "fps": 8,
+      "loop": false
+    },
+    "recover/side": {
+      "sheet": "sheets/recover_side.png",
+      "frames": 6,
+      "fps": 8,
+      "loop": false
+    },
+    "recover/back": {
+      "sheet": "sheets/recover_back.png",
+      "frames": 6,
+      "fps": 8,
+      "loop": false
+    },
+    "drag/front": {
+      "sheet": "sheets/drag_front.png",
+      "frames": 4,
+      "fps": 8,
+      "loop": true
+    },
+    "drag/side": {
+      "sheet": "sheets/drag_side.png",
+      "frames": 4,
+      "fps": 8,
+      "loop": true
+    },
+    "drag/back": {
+      "sheet": "sheets/drag_back.png",
+      "frames": 4,
+      "fps": 8,
+      "loop": true
+    },
+    "blink/front": {
+      "sheet": "sheets/blink_front.png",
+      "frames": 4,
+      "fps": 12,
+      "loop": false
+    },
+    "blink/side": {
+      "sheet": "sheets/blink_side.png",
+      "frames": 4,
+      "fps": 12,
+      "loop": false
+    },
+    "blink/back": {
+      "sheet": "sheets/blink_back.png",
+      "frames": 4,
+      "fps": 12,
+      "loop": false
+    }
+  },
+  "palette": [
+    {
+      "hex": "#6ac04a",
+      "count": 0
+    }
+  ],
+  "source": {
+    "kind": "procedural",
+    "note": "placeholder character"
+  }
+}

@@ -1,0 +1,92 @@
+html, body {
+  margin: 0;
+  padding: 0;
+  background: transparent;
+  overflow: hidden;
+  width: 100%;
+  height: 100%;
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: default;
+}
+
+#stage {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  background: transparent;
+}
+
+#pet {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+  pointer-events: none;
+}
+
+#bubble {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  transform: translate(-50%, 0) scale(0.9);
+  width: max-content;
+  max-width: 240px;
+  min-width: 44px;
+  padding: 7px 11px;
+  background: #fffdf7;
+  color: #3a2b2b;
+  border: 2px solid #3a2b2b;
+  border-radius: 12px;
+  font: 13px/1.45 "Microsoft JhengHei", "PingFang TC", "Noto Sans TC", system-ui, sans-serif;
+  text-align: center;
+  white-space: pre-wrap;
+  opacity: 0;
+  transition: opacity 160ms ease, transform 160ms ease;
+  pointer-events: none;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.18);
+}
+
+#bubble.visible {
+  opacity: 1;
+  transform: translate(-50%, 0) scale(1);
+}
+
+#bubble::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: -8px;
+  width: 12px;
+  height: 12px;
+  margin-left: -6px;
+  background: #fffdf7;
+  border-right: 2px solid #3a2b2b;
+  border-bottom: 2px solid #3a2b2b;
+  transform: rotate(45deg);
+}
+
+#bubble.hidden {
+  display: none;
+}
+
+#debug {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  outline: 1px dashed rgba(255, 0, 128, 0.6);
+}
+
+#debug.hidden { display: none; }
+
+#debug::after {
+  content: attr(data-info);
+  position: absolute;
+  top: 2px;
+  left: 4px;
+  font: 10px monospace;
+  color: #ff0080;
+  white-space: pre;
+}

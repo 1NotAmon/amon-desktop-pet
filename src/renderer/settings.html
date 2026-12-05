@@ -1,0 +1,685 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'">
+  <title>Amon Desktop Pet · 設定中心</title>
+  <link rel="stylesheet" href="settings.css">
+</head>
+<body>
+  <svg class="sprite" aria-hidden="true">
+    <symbol id="i-overview" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></symbol>
+    <symbol id="i-pet" viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="13" rx="2"/><path d="M2 20h20"/><circle cx="9" cy="9" r="1.2"/><circle cx="15" cy="9" r="1.2"/></symbol>
+    <symbol id="i-anim" viewBox="0 0 24 24"><path d="M6 4.5v15l12-7.5z"/></symbol>
+    <symbol id="i-inter" viewBox="0 0 24 24"><path d="M5 3l14 8-6 1.5L10 19z"/><path d="M14 14l4 6"/></symbol>
+    <symbol id="i-behavior" viewBox="0 0 24 24"><path d="M12 3a4 4 0 0 0-4 4v1a3 3 0 0 0 0 6v3a4 4 0 0 0 8 0v-3a3 3 0 0 0 0-6V7a4 4 0 0 0-4-4z"/><path d="M12 8v8"/></symbol>
+    <symbol id="i-awareness" viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></symbol>
+    <symbol id="i-look" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18c2 0 3-1 3-2.5S14 16 14 15s1-1.5 2.5-1.5H19a3 3 0 0 0 3-3A9 9 0 0 0 12 3z"/><circle cx="8" cy="10" r="1"/><circle cx="12" cy="7" r="1"/></symbol>
+    <symbol id="i-sound" viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M17 8a5 5 0 0 1 0 8"/></symbol>
+    <symbol id="i-discord" viewBox="0 0 24 24"><path d="M4 6h16v11a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/><path d="M8 15l1.5-4 2.5 2 2.5-2L16 15"/></symbol>
+    <symbol id="i-advanced" viewBox="0 0 24 24"><path d="M4 7h10"/><path d="M18 7h2"/><circle cx="16" cy="7" r="2"/><path d="M4 17h2"/><path d="M10 17h10"/><circle cx="8" cy="17" r="2"/></symbol>
+    <symbol id="i-about" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6"/><circle cx="12" cy="7.5" r="1"/></symbol>
+  </svg>
+
+  <header class="titlebar">
+    <span class="tb-title">Amon Desktop Pet</span>
+    <span class="tb-sep">/</span>
+    <span class="tb-sub">設定中心</span>
+    <span class="tb-grow"></span>
+    <span class="tb-state"><span class="dot" id="tb-dot"></span><span id="tb-state">連線中</span></span>
+  </header>
+
+  <div class="app">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-mark">A</div>
+        <div class="brand-text">
+          <div class="brand-name">Amon Desktop Pet</div>
+          <div class="brand-sub">Amon Studio</div>
+        </div>
+      </div>
+
+      <nav class="nav" id="nav">
+        <button class="nav-item active" data-tab="overview"><svg><use href="#i-overview"/></svg>總覽</button>
+        <button class="nav-item" data-tab="pet"><svg><use href="#i-pet"/></svg>桌寵設定</button>
+        <button class="nav-item" data-tab="animation"><svg><use href="#i-anim"/></svg>動畫管理</button>
+        <button class="nav-item" data-tab="interaction"><svg><use href="#i-inter"/></svg>互動系統</button>
+        <button class="nav-item" data-tab="behavior"><svg><use href="#i-behavior"/></svg>自主行為</button>
+        <button class="nav-item" data-tab="awareness"><svg><use href="#i-awareness"/></svg>桌面感知</button>
+        <button class="nav-item" data-tab="appearance"><svg><use href="#i-look"/></svg>外觀</button>
+        <button class="nav-item" data-tab="sound"><svg><use href="#i-sound"/></svg>音效</button>
+        <button class="nav-item" data-tab="discord"><svg><use href="#i-discord"/></svg>Discord</button>
+        <button class="nav-item" data-tab="advanced"><svg><use href="#i-advanced"/></svg>進階設定</button>
+        <button class="nav-item" data-tab="about"><svg><use href="#i-about"/></svg>關於</button>
+      </nav>
+
+      <div class="sidebar-foot">
+        <div class="foot-state"><span class="dot" id="sb-dot"></span><span id="sb-state">載入中…</span></div>
+        <div class="foot-version" id="sb-version">Amon Studio</div>
+      </div>
+    </aside>
+
+    <main class="main">
+      <div class="content" id="content">
+
+        <!-- ============================================================ OVERVIEW -->
+        <section class="page active" data-page="overview">
+          <div class="page-head">
+            <h1>總覽</h1>
+            <p class="lead">阿孟現在就在你的桌面上。這裡顯示即時狀態與常用動作。</p>
+            <div class="save-state" id="save-ov"></div>
+          </div>
+
+          <div class="overview-grid">
+            <div class="card preview-card">
+              <div class="card-head"><h2>角色預覽</h2><span class="tag" id="ov-char-name">—</span></div>
+              <div class="preview-stage">
+                <canvas id="ov-canvas" width="142" height="174"></canvas>
+              </div>
+              <div class="preview-meta">
+                <span>目前動畫</span><strong id="ov-clip">idle</strong>
+              </div>
+            </div>
+
+            <div class="card status-card">
+              <div class="card-head"><h2>桌寵狀態</h2></div>
+              <div class="status-hero">
+                <span class="dot big" id="ov-dot"></span>
+                <div>
+                  <div class="status-title" id="ov-state">載入中</div>
+                  <div class="status-sub" id="ov-reasons">—</div>
+                </div>
+              </div>
+              <div class="stat-grid">
+                <div class="stat"><span>陪伴時間</span><strong id="ov-uptime">00:00:00</strong></div>
+                <div class="stat"><span>Discord</span><strong id="ov-discord">未連線</strong></div>
+                <div class="stat"><span>桌面位置</span><strong id="ov-pos">—</strong></div>
+                <div class="stat"><span>螢幕</span><strong id="ov-screen">—</strong></div>
+              </div>
+              <div class="btn-row">
+                <button class="btn primary" id="ov-pause">暫停</button>
+                <button class="btn" id="ov-hide">隱藏桌寵</button>
+                <button class="btn" data-preview="wave">揮手</button>
+                <button class="btn" data-preview="dance">跳舞</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head"><h2>常用設定</h2><span class="hint">快速跳到最常調整的頁面</span></div>
+            <div class="quick-grid">
+              <button class="quick" data-goto="pet"><strong>大小與透明度</strong><span>縮放、透明度、置頂</span></button>
+              <button class="quick" data-goto="interaction"><strong>點擊與滑鼠</strong><span>點擊反應、跟隨滑鼠</span></button>
+              <button class="quick" data-goto="awareness"><strong>全螢幕隱藏</strong><span>遊戲、簡報時自動隱藏</span></button>
+              <button class="quick" data-goto="discord"><strong>Discord 狀態</strong><span>Rich Presence 文字</span></button>
+            </div>
+          </div>
+        </section>
+
+        <!-- ============================================================ PET -->
+        <section class="page" data-page="pet">
+          <div class="page-head">
+            <h1>桌寵設定</h1>
+            <p class="lead">控制桌寵視窗的顯示、層級、大小與滑鼠行為，變更會即時套用。</p>
+            <div class="save-state" id="save-pet"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-head"><h2>顯示</h2><span class="hint">視窗層級與可見性</span></div>
+            <div class="rows">
+              <div class="row">
+                <div class="row-text"><label>顯示桌寵</label><span>隱藏後可從系統匣或此開關恢復</span></div>
+                <button class="switch" id="pet-visible" role="switch" aria-checked="true"><span></span></button>
+              </div>
+              <div class="row">
+                <div class="row-text"><label>永遠置頂</label><span>讓桌寵保持在所有視窗上方</span></div>
+                <button class="switch" data-key="alwaysOnTop" role="switch"><span></span></button>
+              </div>
+              <div class="row">
+                <div class="row-text"><label>滑鼠穿透</label><span>點擊會穿過桌寵，只有身體部位可互動</span></div>
+                <button class="switch" data-key="clickThrough" role="switch"><span></span></button>
+              </div>
+              <div class="row">
+                <div class="row-text"><label>允許視窗取得焦點</label><span>預設關閉，避免搶走目前視窗的鍵盤焦點</span></div>
+                <button class="switch" data-key="focusable" role="switch"><span></span></button>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head"><h2>大小與透明度</h2><span class="hint">即時預覽</span></div>
+            <div class="rows">
+              <div class="row slider-row">
+                <div class="row-text"><label>角色縮放</label><span>0.5x – 4x，會同步調整視窗大小</span></div>
+                <div class="slider-wrap"><input type="range" min="0.5" max="4" step="0.1" data-key="scale" data-num="1"><output data-out="scale">1.5x</output></div>
+              </div>
+              <div class="row slider-row">
+                <div class="row-text"><label>透明度</label><span>桌寵視窗的不透明度</span></div>
+                <div class="slider-wrap"><input type="range" min="0.2" max="1" step="0.05" data-key="opacity" data-num="1"><output data-out="opacity">100%</output></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head"><h2>桌面位置</h2><span class="hint">多螢幕環境</span></div>
+            <div class="rows">
+              <div class="row">
+                <div class="row-text"><label>目前位置</label><span id="pet-pos">—</span></div>
+                <div class="btn-row">
+                  <button class="btn" id="pet-ground">回到桌面底部</button>
+                  <button class="btn" id="pet-center">移到螢幕中央</button>
+                </div>
+              </div>
+              <div class="row">
+                <div class="row-text"><label>移動到螢幕</label><span>螢幕數量或 DPI 變更時會自動修正位置</span></div>
+                <select class="field" id="pet-display"></select>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ============================================================ ANIMATION -->
+        <section class="page" data-page="animation">
+          <div class="page-head">
+            <h1>動畫管理</h1>
+            <p class="lead">19 組動畫共用同一套角色素材。這裡調整播放速度與隨機動作，並可即時預覽。</p>
+            <div class="save-state" id="save-animation"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-head"><h2>播放</h2><span class="hint">套用到桌寵渲染迴圈</span></div>
+            <div class="rows">
+              <div class="row slider-row">
+                <div class="row-text"><label>動畫速度</label><span>0.25x – 3x，影響所有動作</span></div>
+                <div class="slider-wrap"><input type="range" min="0.25" max="3" step="0.05" data-key="animSpeed" data-num="2"><output data-out="animSpeed">1.00x</output></div>
+              </div>
+              <div class="row slider-row">
+                <div class="row-text"><label>FPS 限制</label><span>10 – 60，較低可省電</span></div>
+                <div class="slider-wrap"><input type="range" min="10" max="60" step="1" data-key="animFps" data-num="0"><output data-out="animFps">30</output></div>
+              </div>
+              <div class="row">
+                <div class="row-text"><label>隨機動畫開關</label><span>允許角色自行播放合適的動作</span></div>
+                <button class="switch" data-key="autonomous" role="switch"><span></span></button>
+              </div>
+              <div class="row slider-row">
+                <div class="row-text"><label>自主動作頻率</label><span>平均間隔秒數，5 – 600 秒</span></div>
+                <div class="slider-wrap"><input type="range" min="5" max="120" step="5" data-key="randomActionFreq" data-num="0"><output data-out="randomActionFreq">20s</output></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head"><h2>動畫列表</h2><span class="hint">點擊播放會在桌寵上即時預覽</span></div>
+            <div class="anim-list" id="anim-list"></div>
+          </div>
+        </section>
+
+        <!-- ============================================================ INTERACTION -->
+        <section class="page" data-page="interaction">
+          <div class="page-head">
+            <h1>互動系統</h1>
+            <p class="lead">設定點擊、雙擊、拖曳與滑鼠靠近時的反應。所有效果都會立即反映在桌寵上。</p>
+            <div class="save-state" id="save-interaction"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-head"><h2>滑鼠互動</h2><span class="hint">不需要任何輸入內容或鍵盤紀錄</span></div>
+            <div class="rows">
+              <div class="row">
+                <div class="row-text"><label>點擊反應</label><span>單擊角色時播放的動作</span></div>
+                <select class="field" data-key="clickAction">
+                  <option value="happy">跳一下（開心）</option>
+                  <option value="wave">揮手</option>
+                  <option value="dance">跳舞</option>
+                  <option value="none">無反應</option>
+                </select>
+              </div>
+              <div class="row">
+                <div class="row-text"><label>雙擊行為</label><span>快速點兩下時的反應</span></div>
+                <select class="field" data-key="doubleClickAction">
+                  <option value="dance">跳舞</option>
+                  <option value="wave">揮手</option>
+                  <option value="happy">跳一下</option>
+                  <option value="none">無反應</option>
+                </select>
+              </div>
+              <div class="row">
+                <div class="row-text"><label>拖曳行為</label><span>放開後是否落下、彈跳並播放落地動畫</span></div>
+                <button class="switch" data-key="dragPhysics" role="switch"><span></span></button>
+              </div>
+              <div class="row">
+                <div class="row-text"><label>滑鼠靠近反應</label><span>角色會轉頭、微微往游標方向傾身</span></div>
+                <button class="switch" data-key="mouseLook" role="switch"><span></span></button>
+              </div>
+              <div class="row">
+                <div class="row-text"><label>跟隨滑鼠</label><span>游標停留時慢慢走過去，靠近就停下</span></div>
+                <button class="switch" data-key="followMouse" role="switch"><span></span></button>
+              </div>
+              <div class="row">
+                <div class="row-text"><label>螢幕邊緣互動</label><span>在左右邊緣張望、坐下或揮手</span></div>
+                <button class="switch" data-key="edgeInteract" role="switch"><span></span></button>
+              </div>
+              <div class="row">
+                <div class="row-text"><label>說話泡泡</label><span>顯示簡短的角色對白</span></div>
+                <button class="switch" data-key="speech" role="switch"><span></span></button>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head"><h2>試試看</h2><span class="hint">會在桌寵上立即播放</span></div>
+            <div class="btn-row wrap">
+              <button class="btn" data-preview="happy">跳一下</button>
+              <button class="btn" data-preview="wave">揮手</button>
+              <button class="btn" data-preview="dance">跳舞</button>
+              <button class="btn" data-preview="peek">探頭</button>
+              <button class="btn" data-preview="speak">說點什麼</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- ============================================================ BEHAVIOR -->
+        <section class="page" data-page="behavior">
+          <div class="page-head">
+            <h1>自主行為</h1>
+            <p class="lead">角色在沒有互動時會自行走動、休息或睡覺。手動操作永遠優先於自主行為。</p>
+            <div class="save-state" id="save-behavior"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-head"><h2>行為開關</h2></div>
+            <div class="rows">
+              <div class="row">
+                <div class="row-text"><label>自主行為</label><span>總開關：關閉後只在你互動時才有動作</span></div>
+                <button class="switch" data-key="autonomous" role="switch"><span></span></button>
+              </div>
+              <div class="row">
+                <div class="row-text"><label>自主移動</label><span>在螢幕範圍內四處走動</span></div>
+                <button class="switch" data-key="wander" role="switch"><span></span></button>
+              </div>
+              <div class="row">
+                <div class="row-text"><label>自動休息</label><span>長時間沒有操作時坐下或打哈欠</span></div>
+                <button class="switch" data-key="idleDetect" role="switch"><span></span></button>
+              </div>
+              <div class="row">
+                <div class="row-text"><label>自動睡眠</label><span>休息很久後進入熟睡，操作時醒來</span></div>
+                <button class="switch" data-key="autoSleep" role="switch"><span></span></button>
+              </div>
+              <div class="row">
+                <div class="row-text"><label>螢幕邊緣互動</label><span>走到邊緣時張望或坐下</span></div>
+                <button class="switch" data-key="edgeInteract" role="switch"><span></span></button>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head"><h2>閒置與隨機動作</h2><span class="hint">滑鼠閒置偵測在桌面感知頁</span></div>
+            <div class="rows">
+              <div class="row slider-row">
+                <div class="row-text"><label>閒置時間</label><span>超過這個秒數才會休息</span></div>
+                <div class="slider-wrap"><input type="range" min="10" max="600" step="10" data-key="idleSeconds" data-num="0"><output data-out="idleSeconds">60s</output></div>
+              </div>
+              <div class="row">
+                <div class="row-text"><label>閒置動作</label><span>閒置後優先播放的動作</span></div>
+                <select class="field" data-key="idleAction">
+                  <option value="sit">坐下</option>
+                  <option value="yawn">打哈欠</option>
+                  <option value="sleep">睡覺</option>
+                  <option value="sleepdeep">熟睡</option>
+                </select>
+              </div>
+              <div class="row slider-row">
+                <div class="row-text"><label>隨機動作頻率</label><span>與動畫管理頁同一個設定</span></div>
+                <div class="slider-wrap"><input type="range" min="5" max="120" step="5" data-key="randomActionFreq" data-num="0"><output data-out="randomActionFreq">20s</output></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ============================================================ AWARENESS -->
+        <section class="page" data-page="awareness">
+          <div class="page-head">
+            <h1>桌面感知</h1>
+            <p class="lead">依前景視窗、鎖定狀態與滑鼠閒置自動調整桌寵。不擷取畫面、不記錄輸入內容。</p>
+            <div class="save-state" id="save-awareness"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-head"><h2>目前狀態</h2><span class="hint" id="aw-native">—</span></div>
+            <div class="stat-grid four">
+              <div class="stat"><span>全螢幕</span><strong id="aw-fullscreen">否</strong></div>
+              <div class="stat"><span>鎖定</span><strong id="aw-locked">否</strong></div>
+              <div class="stat"><span>睡眠</span><strong id="aw-suspended">否</strong></div>
+              <div class="stat"><span>閒置</span><strong id="aw-idle">0 秒</strong></div>
+            </div>
+            <div class="fg-line">前景視窗：<span id="aw-fg">—</span></div>
+          </div>
+
+          <div class="card">
+            <div class="card-head"><h2>自動隱藏</h2></div>
+            <div class="rows">
+              <div class="row">
+                <div class="row-text"><label>全螢幕偵測</label><span>偵測前景視窗是否佔滿整個螢幕</span></div>
+                <span class="pill" id="aw-fs-pill">—</span>
+              </div>
+              <div class="row">
+                <div class="row-text"><label>全螢幕時自動隱藏</label><span>遊戲、影片或簡報時讓出畫面</span></div>
+                <button class="switch" data-key="hideOnFullscreen" role="switch"><span></span></button>
+              </div>
+              <div class="row">
+                <div class="row-text"><label>Windows 鎖定時隱藏</label><span>解鎖後自動恢復</span></div>
+                <button class="switch" data-key="hideOnLock" role="switch"><span></span></button>
+              </div>
+              <div class="row">
+                <div class="row-text"><label>睡眠時暫停動畫</label><span>電腦進入睡眠時停止不必要的背景工作</span></div>
+                <button class="switch" data-key="pauseOnSleep" role="switch"><span></span></button>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head"><h2>滑鼠閒置</h2></div>
+            <div class="rows">
+              <div class="row">
+                <div class="row-text"><label>滑鼠閒置偵測</label><span>閒置後讓角色坐下、打哈欠或睡覺</span></div>
+                <button class="switch" data-key="idleDetect" role="switch"><span></span></button>
+              </div>
+              <div class="row slider-row">
+                <div class="row-text"><label>閒置時間</label><span>10 – 3600 秒</span></div>
+                <div class="slider-wrap"><input type="range" min="10" max="600" step="10" data-key="idleSeconds" data-num="0"><output data-out="idleSeconds">60s</output></div>
+              </div>
+              <div class="row">
+                <div class="row-text"><label>閒置動作</label><span>重新操作電腦時角色會醒來</span></div>
+                <select class="field" data-key="idleAction">
+                  <option value="sit">坐下</option>
+                  <option value="yawn">打哈欠</option>
+                  <option value="sleep">睡覺</option>
+                  <option value="sleepdeep">熟睡</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head"><h2>指定應用程式排除清單</h2><span class="hint">每行一個執行檔名稱，例如 chrome.exe</span></div>
+            <textarea class="field area" id="hideApps" rows="5" spellcheck="false" placeholder="game.exe&#10;powerpnt.exe"></textarea>
+            <div class="btn-row">
+              <button class="btn" id="aw-add-fg">加入目前前景程式</button>
+              <button class="btn" id="aw-clear-apps">清空清單</button>
+              <span class="hint" id="aw-apps-count">0 個程式</span>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head"><h2>多螢幕</h2><span class="hint" id="aw-display-summary">—</span></div>
+            <div class="display-list" id="display-list"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-head"><h2>模擬測試</h2><span class="hint">僅用於驗證隱藏邏輯，會立刻還原</span></div>
+            <div class="btn-row wrap">
+              <button class="btn" data-sim="fullscreen">模擬全螢幕</button>
+              <button class="btn" data-sim="locked">模擬鎖定</button>
+              <button class="btn" data-sim="suspended">模擬睡眠</button>
+              <button class="btn" data-sim="idle">模擬閒置</button>
+              <button class="btn" data-sim="reset">還原</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- ============================================================ APPEARANCE -->
+        <section class="page" data-page="appearance">
+          <div class="page-head">
+            <h1>外觀</h1>
+            <p class="lead">角色素材由 Minecraft Skin 產生，保持正面、側面、背面一致。可在這裡切換角色或匯入新 Skin。</p>
+            <div class="save-state" id="save-appearance"></div>
+          </div>
+
+          <div class="appearance-grid">
+            <div class="card">
+              <div class="card-head"><h2>預覽</h2><span class="tag" id="ap-name">—</span></div>
+              <div class="preview-stage tall"><canvas id="ap-canvas" width="142" height="174"></canvas></div>
+              <div class="btn-row">
+                <button class="btn" data-preview="wave">揮手</button>
+                <button class="btn" data-preview="dance">跳舞</button>
+                <button class="btn" data-preview="sleep">睡覺</button>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-head"><h2>尺寸與透明度</h2></div>
+              <div class="rows">
+                <div class="row slider-row">
+                  <div class="row-text"><label>角色大小</label><span>與桌寵設定頁同步</span></div>
+                  <div class="slider-wrap"><input type="range" min="0.5" max="4" step="0.1" data-key="scale" data-num="1"><output data-out="scale">1.5x</output></div>
+                </div>
+                <div class="row slider-row">
+                  <div class="row-text"><label>透明度</label><span>0.2 – 1.0</span></div>
+                  <div class="slider-wrap"><input type="range" min="0.2" max="1" step="0.05" data-key="opacity" data-num="1"><output data-out="opacity">100%</output></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head"><h2>角色素材管理</h2><span class="hint" id="ap-count">—</span></div>
+            <div class="char-list" id="char-list"></div>
+            <div class="btn-row">
+              <button class="btn primary" id="ap-import">匯入 Minecraft Skin…</button>
+              <button class="btn" id="ap-reload">重新掃描素材</button>
+              <button class="btn" id="ap-folder">開啟素材資料夾</button>
+            </div>
+            <div class="log" id="ap-log"></div>
+          </div>
+        </section>
+
+        <!-- ============================================================ SOUND -->
+        <section class="page" data-page="sound">
+          <div class="page-head">
+            <h1>音效</h1>
+            <p class="lead">音效由程式即時合成，不需要額外檔案。音量會套用到所有動作音。</p>
+            <div class="save-state" id="save-sound"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-head"><h2>基本設定</h2></div>
+            <div class="rows">
+              <div class="row">
+                <div class="row-text"><label>音效開關</label><span>關閉後所有合成音效靜音</span></div>
+                <button class="switch" data-key="soundEnabled" role="switch"><span></span></button>
+              </div>
+              <div class="row slider-row">
+                <div class="row-text"><label>主音量</label><span>0 – 100</span></div>
+                <div class="slider-wrap"><input type="range" min="0" max="100" step="1" data-key="masterVolume" data-num="0"><output data-out="masterVolume">60</output></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head"><h2>音效管理</h2><span class="hint">點擊試聽</span></div>
+            <div class="sfx-list">
+              <button class="sfx" data-sfx="click"><strong>點擊</strong><span>短促的招呼聲</span></button>
+              <button class="sfx" data-sfx="wave"><strong>揮手</strong><span>輕快的兩音</span></button>
+              <button class="sfx" data-sfx="dance"><strong>跳舞</strong><span>上升音階</span></button>
+              <button class="sfx" data-sfx="land"><strong>落地</strong><span>低頻落地聲</span></button>
+              <button class="sfx" data-sfx="sleep"><strong>睡覺</strong><span>柔和的下行音</span></button>
+            </div>
+          </div>
+        </section>
+
+        <!-- ============================================================ DISCORD -->
+        <section class="page" data-page="discord">
+          <div class="page-head">
+            <h1>Discord</h1>
+            <p class="lead">透過 Discord 桌面版本機 RPC 顯示 Rich Presence，不需要密碼、Bot Token 或 OAuth 授權。</p>
+            <div class="save-state" id="save-discord"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-head"><h2>連線狀態</h2><span class="pill" id="dc-pill">—</span></div>
+            <div class="stat-grid four">
+              <div class="stat"><span>階段</span><strong id="dc-phase">—</strong></div>
+              <div class="stat"><span>Discord 使用者</span><strong id="dc-user">—</strong></div>
+              <div class="stat"><span>更新次數</span><strong id="dc-updates">0</strong></div>
+              <div class="stat"><span>持續時間</span><strong id="dc-elapsed">—</strong></div>
+            </div>
+            <div class="fg-line" id="dc-error"></div>
+            <div class="btn-row">
+              <button class="btn primary" id="dc-test">測試連線</button>
+              <button class="btn" id="dc-reconnect">重新連線</button>
+              <button class="btn" id="dc-clear">清除活動</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head"><h2>Rich Presence</h2></div>
+            <div class="rows">
+              <div class="row">
+                <div class="row-text"><label>啟用 Rich Presence</label><span>關閉時會立即清除 Discord 活動</span></div>
+                <button class="switch" data-key="discordEnabled" role="switch"><span></span></button>
+              </div>
+              <div class="row">
+                <div class="row-text"><label>Application ID</label><span>Discord Developer Portal 的應用程式 ID</span></div>
+                <input class="field mono" data-key="discordAppId" data-text="digits" maxlength="32" spellcheck="false">
+              </div>
+              <div class="row">
+                <div class="row-text"><label>自動連線與重連</label><span>Discord 重啟後會以退避間隔重試</span></div>
+                <button class="switch" data-key="discordAutoConnect" role="switch"><span></span></button>
+              </div>
+              <div class="row">
+                <div class="row-text"><label>顯示活動持續時間</label><span>在 Discord 顯示已陪伴的時間</span></div>
+                <button class="switch" data-key="discordShowElapsed" role="switch"><span></span></button>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head"><h2>活動文字與圖片</h2><span class="hint">留空則依桌寵狀態自動切換</span></div>
+            <div class="rows">
+              <div class="row">
+                <div class="row-text"><label>Details</label><span>第一行文字，例如「陪伴你的桌面小夥伴」</span></div>
+                <input class="field" data-key="discordDetails" maxlength="128">
+              </div>
+              <div class="row">
+                <div class="row-text"><label>State 覆寫</label><span>留空時依 Idle／Walk／Sleep／Happy／Dance／Interaction 自動更新</span></div>
+                <input class="field" data-key="discordState" maxlength="128" placeholder="（自動）">
+              </div>
+              <div class="row">
+                <div class="row-text"><label>Large Image Key</label><span>預設 amon_pet</span></div>
+                <input class="field mono" data-key="discordLargeImage" maxlength="64" spellcheck="false">
+              </div>
+              <div class="row">
+                <div class="row-text"><label>Small Image Key</label><span>預設 amon_icon，留空則不顯示小圖</span></div>
+                <input class="field mono" data-key="discordSmallImage" maxlength="64" spellcheck="false">
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ============================================================ ADVANCED -->
+        <section class="page" data-page="advanced">
+          <div class="page-head">
+            <h1>進階設定</h1>
+            <p class="lead">效能、開機啟動與設定檔管理。這些選項會直接影響執行環境。</p>
+            <div class="save-state" id="save-advanced"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-head"><h2>效能</h2></div>
+            <div class="rows">
+              <div class="row">
+                <div class="row-text"><label>低效能模式</label><span>渲染上限 15 FPS、DPI 固定 1，適合遠端桌面或舊電腦</span></div>
+                <button class="switch" data-key="lowPowerMode" role="switch"><span></span></button>
+              </div>
+              <div class="row slider-row">
+                <div class="row-text"><label>FPS 上限</label><span>與動畫管理頁同一個設定</span></div>
+                <div class="slider-wrap"><input type="range" min="10" max="60" step="1" data-key="animFps" data-num="0"><output data-out="animFps">30</output></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head"><h2>系統</h2></div>
+            <div class="rows">
+              <div class="row">
+                <div class="row-text"><label>開機啟動</label><span>登入 Windows 後自動在背景啟動</span></div>
+                <button class="switch" data-key="launchAtLogin" role="switch"><span></span></button>
+              </div>
+              <div class="row">
+                <div class="row-text"><label>設定檔位置</label><span class="path" id="adv-file">—</span></div>
+                <button class="btn" id="adv-open-file">開啟資料夾</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head"><h2>設定檔</h2><span class="hint">JSON 格式，可備份或搬到其他電腦</span></div>
+            <div class="btn-row wrap">
+              <button class="btn" id="adv-export">匯出設定…</button>
+              <button class="btn" id="adv-import">匯入設定…</button>
+              <button class="btn danger" id="adv-reset">重設為預設值</button>
+            </div>
+            <div class="log" id="adv-log"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-head"><h2>執行環境</h2></div>
+            <div class="stat-grid four">
+              <div class="stat"><span>Electron</span><strong id="env-electron">—</strong></div>
+              <div class="stat"><span>Chromium</span><strong id="env-chrome">—</strong></div>
+              <div class="stat"><span>Node</span><strong id="env-node">—</strong></div>
+              <div class="stat"><span>Windows</span><strong id="env-platform">—</strong></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ============================================================ ABOUT -->
+        <section class="page" data-page="about">
+          <div class="page-head">
+            <h1>關於</h1>
+            <p class="lead">Amon Desktop Pet 由 Amon Studio 開發，角色素材來自使用者提供的 Minecraft Skin。</p>
+          </div>
+
+          <div class="about-hero">
+            <div class="brand-mark big">A</div>
+            <div>
+              <div class="about-name">Amon Desktop Pet</div>
+              <div class="about-version" id="about-version">—</div>
+              <div class="about-by">Amon Studio</div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head"><h2>更新資訊</h2></div>
+            <div class="changelog">
+              <div class="change"><span class="ver">1.3.0</span><div><strong>設定中心重做</strong><p>深色介面、11 個分類、所有控制項即時生效；修正跟隨滑鼠；角色改名為阿孟。</p></div></div>
+              <div class="change"><span class="ver">1.2.0</span><div><strong>Discord Rich Presence</strong><p>本機 RPC 整合、狀態同步、斷線重連與設定頁。</p></div></div>
+              <div class="change"><span class="ver">1.1.0</span><div><strong>桌面感知與 19 組動畫</strong><p>全螢幕／鎖定隱藏、多螢幕、物理與自主行為引擎。</p></div></div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head"><h2>開源授權</h2><span class="hint">僅列出實際使用的元件</span></div>
+            <div class="rows compact">
+              <div class="row"><div class="row-text"><label>Electron</label><span>MIT License</span></div><span class="mono dim" id="lic-electron">—</span></div>
+              <div class="row"><div class="row-text"><label>koffi</label><span>MIT License · 唯讀 Win32 查詢</span></div><span class="mono dim">2.x</span></div>
+              <div class="row"><div class="row-text"><label>Pillow</label><span>HPND License · 角色素材建置工具</span></div><span class="mono dim">11.x</span></div>
+            </div>
+          </div>
+        </section>
+
+      </div>
+
+      <footer class="statusbar">
+        <span class="foot-brand">Amon Desktop Pet · <b>Amon Studio</b></span>
+        <span class="foot-grow"></span>
+        <span class="foot-state"><span class="dot" id="ft-dot"></span><span id="ft-state">載入中</span></span>
+        <span class="foot-version" id="ft-version">v—</span>
+      </footer>
+    </main>
+  </div>
+
+  <div class="toast" id="toast"></div>
+  <script src="settings.js"></script>
+</body>
+</html>
